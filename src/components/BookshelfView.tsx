@@ -41,7 +41,7 @@ import {
   BookshelfDecoration,
   ChristmasShelfLights,
   getAutoHoliday,
-  type BookshelfHoliday,
+  getBookshelfDecorationCount,
 } from './BookshelfDecorations';
 import { BookshelfCustomizationModal } from './BookshelfCustomizationModal';
 import { useBookshelfSettings } from '@/hooks/useBookshelfSettings';
@@ -396,6 +396,12 @@ export function BookshelfView({
 
   // Libro attualmente selezionato per ispezione dettagliata
   const [inspectingBook, setInspectingBook] = useState<Book | null>(null);
+
+  useEffect(() => {
+    if (inspectingBook && !books.some((b) => b.id === inspectingBook.id)) {
+      setInspectingBook(null);
+    }
+  }, [books, inspectingBook]);
 
   // Unica modalità di modifica mutualmente esclusiva (evita conflitti tra copertine, classifica e ordine)
   const [editMode, setEditMode] = useState<'none' | 'faceout' | 'reorder-best' | 'reorder-want'>('none');
@@ -1531,7 +1537,12 @@ export function BookshelfView({
               </div>
             )}
 
-            {shelfSections.map((section, sectionIdx) => {
+            {(() => {
+              // Contatore progressivo globale della libreria: assegna ogni oggetto decorativo al massimo UNA sola volta
+              let nextUniquePropIndex = 0;
+              const maxUniqueProps = getBookshelfDecorationCount(activeHoliday);
+
+              return shelfSections.map((section) => {
               const SectionIcon = section.icon;
               const isAlwaysDarkWall = customization.background === 'boiserie';
               const accentBadge =
@@ -1726,15 +1737,25 @@ export function BookshelfView({
                     /* 1. VISTA COPERTINE 3D REALISTICHE APPOGGIATE SU OGNI RIPIANO IN LEGNO */
                     (() => {
                       const coversPerRow =
-                        viewportWidth >= 1024 ? 5 : viewportWidth >= 640 ? 4 : viewportWidth >= 420 ? 3 : 2;
+                        bookcaseWidth >= 960
+                          ? 6
+                          : viewportWidth >= 768
+                            ? 5
+                            : viewportWidth >= 640
+                              ? 4
+                              : viewportWidth >= 420
+                                ? 3
+                                : 2;
                       const coverGridColsClass =
-                        coversPerRow === 5
-                          ? 'grid-cols-5'
-                          : coversPerRow === 4
-                            ? 'grid-cols-4'
-                            : coversPerRow === 3
-                              ? 'grid-cols-3'
-                              : 'grid-cols-2';
+                        coversPerRow === 6
+                          ? 'grid-cols-6'
+                          : coversPerRow === 5
+                            ? 'grid-cols-5'
+                            : coversPerRow === 4
+                              ? 'grid-cols-4'
+                              : coversPerRow === 3
+                                ? 'grid-cols-3'
+                                : 'grid-cols-2';
 
                       const coverRows: Array<Array<{ book: Book; globalIdx: number }>> = [];
                       for (let i = 0; i < section.books.length; i += coversPerRow) {
@@ -1917,7 +1938,7 @@ export function BookshelfView({
 
                                             {/* Barra avanzamento pagine in basso se in lettura */}
                                             {book.status === 'reading' && book.pages && book.pages > 0 && (
-                                              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/60 backdrop-blur-xs z-30">
+                                              <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/75 z-30">
                                                 <div
                                                   className="h-full bg-amber-400"
                                                   style={{
@@ -2012,12 +2033,12 @@ export function BookshelfView({
 
                       const horizontalPaddingPx =
                         (customization.background === 'clean' ? 0 : isSm ? 40 : 16) +
-                        (isSm ? 32 : 12);
-                      const availShelfPx = Math.max(250, bookcaseWidth - horizontalPaddingPx);
+                        (isSm ? 20 : 12);
+                      const availShelfPx = Math.max(250, bookcaseWidth - horizontalPaddingPx - 4);
 
-                      const gapPx = isSm ? 6 : isXs ? 3 : 2;
-                      const faceOutWidthPx = isSm ? 158 : isXs ? 132 : 124;
-                      const propWidthPx = isSm ? 96 : isXs ? 76 : 68;
+                      const gapPx = isSm ? 3 : isXs ? 3 : 2;
+                      const faceOutWidthPx = isSm ? 144 : isXs ? 132 : 124;
+                      const propWidthPx = isSm ? 92 : isXs ? 76 : 68;
 
                       const getSpinePx = (b: Book): number => {
                         const dim = getBookSpineDimension(b);
@@ -2027,81 +2048,96 @@ export function BookshelfView({
                       const sectionCustomFaceOutIds = faceOutSections[section.id];
                       const isSectionCustomized = sectionCustomFaceOutIds !== undefined;
 
+                      const totalBooksInSection = section.books.length;
+                      const currentSectionFaceOutMap: Record<string, boolean> = {};
+
+                      // Su Web, se le copertine non sono state bloccate manualmente, sceglie automaticamente
+                      // il numero di copertine frontali (3 -> 2 -> 1) che compatta la sezione sul minor numero possibile di ripiani
+                      // (così 10–19 libri che possono stare tutti su 1 unico ripiano non scendono su un secondo ripiano).
+                      const packRowsForSlots = (slotIndices: number[]) => {
+                        const counts: number[] = [];
+                        const capWithProp: number[] = [];
+                        let cur = 0;
+                        while (cur < totalBooksInSection) {
+                          let rowUsedPx = 0;
+                          let count = 0;
+                          let countWithProp = 0;
+                          while (cur < totalBooksInSection) {
+                            const candidate = section.books[cur];
+                            const willBeFo =
+                              shelfStyle === 'mixed' &&
+                              Boolean(candidate.cover_url) &&
+                              (isSectionCustomized
+                                ? sectionCustomFaceOutIds.includes(candidate.id)
+                                : slotIndices.includes(count));
+                            const itemPx = willBeFo ? faceOutWidthPx : getSpinePx(candidate);
+                            const addPx = (count > 0 ? gapPx : 0) + itemPx;
+                            if (count > 0 && rowUsedPx + addPx > availShelfPx) break;
+                            rowUsedPx += addPx;
+                            count += 1;
+                            if (rowUsedPx + propWidthPx <= availShelfPx) {
+                              countWithProp = count;
+                            }
+                            cur += 1;
+                          }
+                          counts.push(count);
+                          capWithProp.push(Math.max(1, countWithProp));
+                        }
+                        return { counts, capWithProp, slots: slotIndices };
+                      };
+
+                      let chosenPack = packRowsForSlots(isWeb ? [0, 5, 10] : [0]);
+                      if (
+                        isWeb &&
+                        shelfStyle === 'mixed' &&
+                        !isSectionCustomized &&
+                        chosenPack.counts.length > 1
+                      ) {
+                        for (const candidateSlots of [[0, 6], [0]]) {
+                          const candidatePack = packRowsForSlots(candidateSlots);
+                          if (candidatePack.counts.length < chosenPack.counts.length) {
+                            chosenPack = candidatePack;
+                            if (chosenPack.counts.length === 1) break;
+                          }
+                        }
+                      }
+
+                      const activeFaceOutSlots = chosenPack.slots;
                       const isDefaultFaceOut = (b: Book, idxInRow: number): boolean => {
                         if (shelfStyle !== 'mixed' || !b.cover_url) return false;
                         if (isSectionCustomized) {
                           return sectionCustomFaceOutIds.includes(b.id);
                         }
-                        return idxInRow === 0 || (isWeb && (idxInRow === 4 || idxInRow === 8));
+                        return activeFaceOutSlots.includes(idxInRow);
                       };
 
-                      const totalBooksInSection = section.books.length;
-                      const currentSectionFaceOutMap: Record<string, boolean> = {};
+                      const rowCounts: number[] = [...chosenPack.counts];
+                      const rowCapWithProp: number[] = [...chosenPack.capWithProp];
 
-                      // Fase 1: Impacchettamento greedy basato sulla larghezza reale in pixel di ogni libro
-                      // Calcola per ogni fila sia la capienza massima senza decorazione (rowCounts) sia la capienza
-                      // piena con decorazione a destra (rowCapWithProp), così un ripiano donatore può cedere libri
-                      // all'ultimo ripiano inserendo al loro posto la decorazione e restando pieno al ~96-100%.
-                      const rowCounts: number[] = [];
-                      const rowCapWithProp: number[] = [];
-                      let packCursor = 0;
-                      while (packCursor < totalBooksInSection) {
-                        let rowUsedPx = 0;
-                        let count = 0;
-                        let countWithProp = 0;
-                        while (packCursor < totalBooksInSection) {
-                          if (isWeb && shelfStyle === 'mixed' && count >= 16) break;
-                          const candidate = section.books[packCursor];
-                          const willBeFo = isDefaultFaceOut(candidate, count);
-                          const itemPx = willBeFo ? faceOutWidthPx : getSpinePx(candidate);
-                          const addPx = (count > 0 ? gapPx : 0) + itemPx;
-                          if (count > 0 && rowUsedPx + addPx > availShelfPx) break;
-                          rowUsedPx += addPx;
-                          count += 1;
-                          if (rowUsedPx + propWidthPx <= availShelfPx) {
-                            countWithProp = count;
-                          }
-                          packCursor += 1;
-                        }
-                        rowCounts.push(count);
-                        rowCapWithProp.push(Math.max(1, countWithProp));
-                      }
-
-                      // Fase 2: Ribilanciamento intelligente anti-orfano dell'ultimo ripiano
-                      // 1) I ripiani superiori cedono i libri eccedenti la loro capienza "piena con decorazione" (rowCapWithProp),
-                      //    così il ripiano superiore ospita la decorazione restando pieno al ~96% e l'ultimo ripiano si riempie!
-                      // 2) Se l'ultimo ripiano ha ancora troppo pochi libri (es. < 2 in modalità Misto o < 4 in modalità Solo Dorsi),
-                      //    prende ancora 1 volume dal ripiano precedente per garantire equilibrio visivo.
+                      // Fase 2: Ribilanciamento anti-orfano SOLO se l'ultimo ripiano resterebbe davvero spoglio
+                      // (evita di svuotare i ripiani superiori quando l'ultimo ha già un buon numero di volumi).
                       if (rowCounts.length > 1) {
-                        const targetLast = customization.showDecorations
-                          ? rowCapWithProp[0]
-                          : Math.max(2, Math.floor(rowCounts[0] * 0.7));
-                        let needed = Math.max(0, targetLast - rowCounts[rowCounts.length - 1]);
-                        for (let i = rowCounts.length - 2; i >= 0 && needed > 0; i--) {
-                          const minKeepFullWithProp = customization.showDecorations
-                            ? rowCapWithProp[i]
-                            : Math.max(3, rowCounts[i] - 2);
-                          const canGive = Math.max(0, rowCounts[i] - minKeepFullWithProp);
-                          const give = Math.min(needed, canGive);
-                          rowCounts[i] -= give;
-                          rowCounts[rowCounts.length - 1] += give;
-                          needed -= give;
-                        }
-
-                        // Sicurezza aggiuntiva per non lasciare mai 1 solo libro o meno di 4 dorsi sottili sull'ultima fila
-                        const strictMinLast =
-                          shelfStyle === 'spines'
+                        const minComfortableLast = isWeb
+                          ? shelfStyle === 'spines'
+                            ? Math.min(5, Math.floor(totalBooksInSection / 2))
+                            : 3
+                          : shelfStyle === 'spines'
                             ? Math.min(4, Math.floor(totalBooksInSection / 2))
                             : 2;
-                        if (rowCounts[rowCounts.length - 1] < strictMinLast) {
-                          let extraNeeded = strictMinLast - rowCounts[rowCounts.length - 1];
-                          for (let i = rowCounts.length - 2; i >= 0 && extraNeeded > 0; i--) {
-                            const strictMinKeep = shelfStyle === 'spines' ? 5 : 3;
-                            const canGive = Math.max(0, rowCounts[i] - strictMinKeep);
-                            const give = Math.min(extraNeeded, canGive);
+
+                        if (rowCounts[rowCounts.length - 1] < minComfortableLast) {
+                          let needed = minComfortableLast - rowCounts[rowCounts.length - 1];
+                          for (let i = rowCounts.length - 2; i >= 0 && needed > 0; i--) {
+                            const minKeep = customization.showDecorations
+                              ? Math.min(rowCapWithProp[i], Math.max(3, rowCounts[i] - 2))
+                              : shelfStyle === 'spines'
+                                ? 5
+                                : 3;
+                            const canGive = Math.max(0, rowCounts[i] - minKeep);
+                            const give = Math.min(needed, canGive);
                             rowCounts[i] -= give;
                             rowCounts[rowCounts.length - 1] += give;
-                            extraNeeded -= give;
+                            needed -= give;
                           }
                         }
                       }
@@ -2160,15 +2196,18 @@ export function BookshelfView({
                           currentSectionFaceOutMap[item.book.id] = item.isFaceOut;
                         }
 
-                        // Mostra la decorazione a destra ogni volta che c'è spazio fisico sulla mensola
+                        // Mostra un oggetto decorativo UNICO a destra solo se c'è spazio fisico e non è già stato usato
                         const showPropOnRight =
                           customization.showDecorations &&
+                          nextUniquePropIndex < maxUniqueProps &&
                           (usedPx + propWidthPx <= availShelfPx || items.length === 1);
+
+                        const propShelfIndex = showPropOnRight ? nextUniquePropIndex++ : -1;
 
                         rows.push({
                           items,
                           showPropOnRight,
-                          propShelfIndex: sectionIdx + rowIdx,
+                          propShelfIndex,
                         });
                       }
 
@@ -2177,10 +2216,10 @@ export function BookshelfView({
                           {rows.map((row, rIdx) => (
                             <div key={`${section.id}-row-${rIdx}`} className="relative">
                               {/* Area libri appoggiati fisicamente sopra il piano 3D della mensola */}
-                              <div className="pt-2 sm:pt-3 px-0.5 sm:px-2 relative z-20">
-                                <div className="flex items-end justify-between gap-1.5 sm:gap-2 px-1 sm:px-2 pt-3 sm:pt-4 pb-[5px] overflow-x-auto overflow-y-hidden no-scrollbar min-h-[234px] xs:min-h-[244px] sm:min-h-[252px] touch-manipulation">
+                              <div className="pt-2 sm:pt-3 px-0.5 sm:px-1 relative z-20">
+                                <div className="flex items-end justify-between gap-1.5 sm:gap-2 px-1 sm:px-1.5 pt-3 sm:pt-4 pb-[5px] overflow-x-auto overflow-y-hidden no-scrollbar min-h-[234px] xs:min-h-[244px] sm:min-h-[252px] touch-manipulation">
                                   {/* Sequenza di libri (dorsi cilindrici 3D + eventuali copertine frontali su basetta) */}
-                                  <div className="flex items-end gap-[2px] xs:gap-[3px] sm:gap-1.5 shrink-0">
+                                  <div className="flex items-end gap-[2px] xs:gap-[3px] sm:gap-[3px] shrink-0">
                                     {row.items.map(({ book, globalIdx, isFaceOut }) => {
                                       const extractedCoverPalette = book.cover_url
                                         ? coverSpinePalettes[book.cover_url] ??
@@ -2280,7 +2319,7 @@ export function BookshelfView({
                                                 handleBookClick();
                                               }
                                             }}
-                                            className={`group relative flex flex-col items-center shrink-0 mx-0.5 sm:mx-1.5 transition-[transform,opacity] duration-200 sm:hover:-translate-y-2.5 active:scale-95 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                                            className={`group relative flex flex-col items-center shrink-0 mx-0.5 sm:mx-1 transition-[transform,opacity] duration-200 sm:hover:-translate-y-2.5 active:scale-95 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                                               isDraggable ? 'cursor-grab active:cursor-grabbing touch-pan-y' : 'cursor-pointer'
                                             } ${isBeingDragged ? 'opacity-25 scale-95 ring-2 ring-amber-400/70 rounded-t-[4px]' : ''
                                               } ${isPicked
@@ -2306,7 +2345,7 @@ export function BookshelfView({
                                                 <BookmarkRibbon className="right-[14%]" width={9} up={6} down={22} />
                                               )}
                                               <div
-                                                className={`relative w-[112px] xs:w-[120px] sm:w-[136px] h-[176px] xs:h-[188px] sm:h-[210px] rounded-t-[3px] overflow-hidden shadow-[-4px_4px_12px_rgba(0,0,0,0.65),4px_4px_12px_rgba(0,0,0,0.55)] border ${isSelectingFaceOut
+                                                className={`relative w-[112px] xs:w-[120px] sm:w-[128px] h-[176px] xs:h-[188px] sm:h-[200px] rounded-t-[3px] overflow-hidden shadow-[-4px_4px_12px_rgba(0,0,0,0.65),4px_4px_12px_rgba(0,0,0,0.55)] border ${isSelectingFaceOut
                                                   ? 'border-amber-400 ring-2 ring-amber-400/70'
                                                   : 'border-white/15'
                                                   }`}
@@ -2325,7 +2364,7 @@ export function BookshelfView({
 
                                                 {/* Barra avanzamento pagine in basso se in lettura */}
                                                 {!isDraggable && book.status === 'reading' && book.pages && book.pages > 0 && (
-                                                  <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/60 backdrop-blur-xs z-30">
+                                                  <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/75 z-30">
                                                     <div
                                                       className="h-full bg-amber-400"
                                                       style={{
@@ -2397,7 +2436,7 @@ export function BookshelfView({
                                             </div>
 
                                             {/* Basetta / supporto in legno su cui poggia la copertina (come nello screenshot) */}
-                                            <div className="w-[120px] xs:w-[128px] sm:w-[146px] book-stand-ledge z-20" />
+                                            <div className="w-[120px] xs:w-[128px] sm:w-[136px] book-stand-ledge z-20" />
                                           </div>
                                         );
                                       }
@@ -2696,7 +2735,8 @@ export function BookshelfView({
                   )}
                 </div>
               );
-            })}
+              });
+            })()}
           </div>
         )}
       </div>
@@ -2742,10 +2782,7 @@ export function BookshelfView({
               onEditBook(book);
               setInspectingBook(null);
             }}
-            onDeleteBook={(id) => {
-              onDeleteBook(id);
-              setInspectingBook(null);
-            }}
+            onDeleteBook={onDeleteBook}
             priorityRank={inspectingRank}
             totalWantCount={orderedWantBooks.length}
             onShiftPriority={

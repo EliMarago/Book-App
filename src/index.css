@@ -178,26 +178,29 @@
 .floating-wood-shelf {
   position: relative;
   width: 100%;
-  /* Venatura legno massello multi-livello (fasce tonali + fibre ondulate + nodi + micropori) */
+  isolation: isolate;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  /* Venatura legno massello per il bordo frontale */
   --shelf-wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='28' viewBox='0 0 420 28'%3E%3Cg fill='none'%3E%3Cpath d='M0 0h420v7C340 4 250 10 160 6S55 9 0 7z' fill='%23000000' fill-opacity='0.14'/%3E%3Cpath d='M0 12C95 9 195 16 295 11S375 14 420 12v8C335 17 245 22 145 18S50 21 0 19z' fill='%23ffe6c2' fill-opacity='0.09'/%3E%3Cpath d='M0 22C110 20 220 25 330 21S390 23 420 22v6H0z' fill='%23000000' fill-opacity='0.18'/%3E%3Cpath d='M0 2.5C75 1 155 4.8 235 2S355 4.2 420 2.5' stroke='%23120702' stroke-opacity='0.34' stroke-width='1.1'/%3E%3Cpath d='M0 5.5C90 7.2 175 3.4 265 6S365 4.5 420 5.5' stroke='%23fff2dc' stroke-opacity='0.18' stroke-width='0.8'/%3E%3Cpath d='M0 9C68 7 142 12 225 8.5S345 11 420 9' stroke='%23120702' stroke-opacity='0.42' stroke-width='1.5'/%3E%3Cpath d='M0 12.8C82 14.8 168 10.2 252 13.5S358 11.8 420 12.8' stroke='%23120702' stroke-opacity='0.28' stroke-width='0.95'/%3E%3Cpath d='M0 16.5C72 14.5 152 19 240 15.8S352 18.2 420 16.5' stroke='%23120702' stroke-opacity='0.38' stroke-width='1.35'/%3E%3Cpath d='M0 20.2C88 22 176 18 268 20.8S368 19.2 420 20.2' stroke='%23fff2dc' stroke-opacity='0.15' stroke-width='0.85'/%3E%3Cpath d='M0 24.5C78 22.8 162 26.2 248 23.8S356 25.5 420 24.5' stroke='%23120702' stroke-opacity='0.36' stroke-width='1.2'/%3E%3Cellipse cx='116' cy='14' rx='26' ry='3.6' stroke='%23120702' stroke-opacity='0.26' stroke-width='1.1'/%3E%3Cellipse cx='116' cy='14' rx='14' ry='1.9' fill='%23120702' fill-opacity='0.14' stroke='%23120702' stroke-opacity='0.34' stroke-width='0.9'/%3E%3Cellipse cx='116' cy='14' rx='5.5' ry='0.8' fill='%23120702' fill-opacity='0.32'/%3E%3Cellipse cx='322' cy='11.5' rx='20' ry='2.7' stroke='%23120702' stroke-opacity='0.22' stroke-width='1'/%3E%3Cellipse cx='322' cy='11.5' rx='9' ry='1.2' fill='%23120702' fill-opacity='0.16' stroke='%23120702' stroke-opacity='0.28' stroke-width='0.8'/%3E%3Cpath d='M18 7h14M66 19h19M154 6h12M202 18h22M276 8h16M358 19h18M394 11h11' stroke='%23120702' stroke-opacity='0.28' stroke-width='0.75' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Ombra realistica stratificata proiettata dalla mensola sporgente sulla parete sottostante */
+/* Ombra stratificata pura (senza filter: blur) proiettata dalla mensola sulla parete sottostante */
 .floating-wood-shelf::after {
   content: '';
   position: absolute;
-  left: 0.5%;
-  right: 0.5%;
+  left: 1%;
+  right: 1%;
   bottom: -22px;
-  height: 24px;
+  height: 22px;
   background: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.62) 0%,
-    rgba(0, 0, 0, 0.32) 32%,
-    rgba(0, 0, 0, 0.1) 68%,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.28) 28%,
+    rgba(0, 0, 0, 0.11) 58%,
+    rgba(0, 0, 0, 0.03) 82%,
     transparent 100%
   );
-  filter: blur(6px);
   pointer-events: none;
   z-index: -1;
 }
@@ -206,9 +209,9 @@
 [data-theme='light'] .floating-wood-shelf::after {
   background: linear-gradient(
     180deg,
-    rgba(52, 30, 14, 0.36) 0%,
-    rgba(52, 30, 14, 0.18) 38%,
-    rgba(52, 30, 14, 0.06) 72%,
+    rgba(52, 30, 14, 0.3) 0%,
+    rgba(52, 30, 14, 0.15) 32%,
+    rgba(52, 30, 14, 0.05) 66%,
     transparent 100%
   );
 }
@@ -238,14 +241,34 @@
   }
 }
 
-/* Venatura naturale della tavola superiore in prospettiva */
+/* Venatura procedurale pura CSS (zero SVG tile-drop su repaint parziali dentro clip-path) */
 .floating-wood-shelf-top::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: var(--shelf-wood-grain);
-  background-size: 420px 26px;
-  opacity: 0.86;
+  background-image:
+    radial-gradient(28px 3.4px at 27% 52%, rgba(18, 7, 2, 0.32) 0%, rgba(18, 7, 2, 0.14) 58%, transparent 100%),
+    radial-gradient(22px 2.6px at 76% 42%, rgba(18, 7, 2, 0.26) 0%, rgba(18, 7, 2, 0.11) 58%, transparent 100%),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(18, 7, 2, 0.3) 9%,
+      transparent 14%,
+      rgba(255, 242, 220, 0.14) 20%,
+      transparent 26%,
+      rgba(18, 7, 2, 0.35) 33%,
+      rgba(0, 0, 0, 0.06) 40%,
+      rgba(255, 230, 194, 0.09) 47%,
+      rgba(18, 7, 2, 0.25) 53%,
+      transparent 58%,
+      rgba(18, 7, 2, 0.33) 64%,
+      rgba(255, 242, 220, 0.13) 75%,
+      transparent 82%,
+      rgba(18, 7, 2, 0.28) 90%,
+      rgba(0, 0, 0, 0.15) 100%
+    );
+  background-size: 420px 100%, 420px 100%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat;
   pointer-events: none;
 }
 
@@ -342,7 +365,6 @@
   border-radius: inherit;
   background-image: var(--shelf-wood-grain);
   background-size: 420px 28px;
-  opacity: 0.96;
   pointer-events: none;
   z-index: 0;
 }
@@ -371,12 +393,36 @@
   z-index: 2;
 }
 
-.wood-white .floating-wood-shelf-top::before,
+.wood-white .floating-wood-shelf-top::before {
+  background-image: linear-gradient(
+    180deg,
+    rgba(100, 116, 139, 0.14) 0%,
+    rgba(100, 116, 139, 0.22) 18%,
+    transparent 30%,
+    rgba(100, 116, 139, 0.18) 52%,
+    transparent 68%,
+    rgba(100, 116, 139, 0.16) 86%,
+    transparent 100%
+  );
+  background-size: 100% 100%;
+}
+
 .wood-white .floating-wood-shelf-front::before {
   opacity: 0.38;
 }
 
-.wood-ebony .floating-wood-shelf-top::before,
+.wood-ebony .floating-wood-shelf-top::before {
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 22%,
+    rgba(0, 0, 0, 0.26) 48%,
+    rgba(255, 255, 255, 0.05) 74%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  background-size: 100% 100%;
+}
+
 .wood-ebony .floating-wood-shelf-front::before {
   opacity: 0.55;
 }

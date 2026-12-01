@@ -26,6 +26,7 @@ import { supabase, type Book } from '@/lib/supabase';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { StarRating } from './StarRating';
 import { BookNotesModal } from './BookNotesModal';
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { FinishBookDialog } from './FinishBookDialog';
 import { BookTagsEditor } from './BookTagsEditor';
 import { useToast } from './Toast';
@@ -192,6 +193,7 @@ export function BookDetailModal({
   const [selectedLangFilter, setSelectedLangFilter] = useState<'all' | 'it' | 'en'>('all');
   const [showEditPlotModal, setShowEditPlotModal] = useState(false);
   const [customPlotText, setCustomPlotText] = useState('');
+  const [confirmingRemovePlot, setConfirmingRemovePlot] = useState(false);
 
   const handleOpenSearchModal = (presetQuery?: string) => {
     const q = (presetQuery ?? `${book.title} ${book.author || ''}`).trim();
@@ -533,6 +535,21 @@ export function BookDetailModal({
           onConfirm={async (rating) => {
             await handleMarkAsFinished(rating);
             setShowFinishDialog(false);
+          }}
+        />
+      )}
+
+      {/* Conferma rimozione trama */}
+      {confirmingRemovePlot && (
+        <ConfirmDeleteDialog
+          title="Rimuovere la trama?"
+          description={`Vuoi davvero cancellare la trama salvata per "${book.title}"?`}
+          confirmLabel="Rimuovi trama"
+          cancelLabel="Annulla"
+          onCancel={() => setConfirmingRemovePlot(false)}
+          onConfirm={async () => {
+            setConfirmingRemovePlot(false);
+            await handleRemovePlot();
           }}
         />
       )}
@@ -1101,7 +1118,7 @@ export function BookDetailModal({
                     {/* Tasto Rimuovi Trama Errata */}
                     <button
                       type="button"
-                      onClick={handleRemovePlot}
+                      onClick={() => setConfirmingRemovePlot(true)}
                       className="p-1.5 rounded-lg text-stone-400 hover:text-red-400 hover:bg-stone-800 light:hover:bg-stone-200/70 transition-colors cursor-pointer"
                       title="Rimuovi trama errata"
                       aria-label="Rimuovi trama errata"
@@ -1336,10 +1353,7 @@ export function BookDetailModal({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onDeleteBook(book.id);
-                  onClose();
-                }}
+                onClick={() => onDeleteBook(book.id)}
                 className="p-2 rounded-xl text-stone-400 hover:text-red-400 hover:bg-stone-800 light:hover:bg-stone-100 transition-colors cursor-pointer"
                 title="Elimina libro"
                 aria-label="Elimina libro"

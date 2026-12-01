@@ -48,6 +48,7 @@ import {
 } from '@/lib/bookDates';
 import { checkForAppUpdate } from '@/lib/pwaUpdater';
 import { BookCard } from './BookCard';
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { EmptyReadingShelf } from './EmptyReadingShelf';
 import { BookshelfView } from './BookshelfView';
 import { ReadBooksByYear } from './ReadBooksByYear';
@@ -625,18 +626,22 @@ export function Dashboard() {
     setPendingDeleteIds((prev) => prev.filter((id) => id !== book.id));
   }, [toast]);
 
-  const handleDeleteBook = useCallback((id: string) => {
-    const book = rawBooks.find((b) => b.id === id);
-    if (!book) return;
+  const [bookToConfirmDelete, setBookToConfirmDelete] = useState<Book | null>(null);
+
+  const executeDeleteBook = useCallback((book: Book) => {
+    const id = book.id;
+
+    // Se era aperta la Scheda Libro di questo volume, la chiude dopo la conferma
+    setInspectingBook((prev) => (prev?.id === id ? null : prev));
 
     // 1. Nasconde subito il libro
-    setPendingDeleteIds((prev) => [...prev, id]);
+    setPendingDeleteIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
     // 2. Pianifica l'eliminazione definitiva
     const timer = setTimeout(() => finalizeDelete(book), UNDO_DELETE_MS);
     pendingDeletes.current.set(id, { book, timer });
 
-    // 3. Offre la possibilità di annullare
+    // 3. Offre anche la possibilità di annullare dal toast
     toast({
       message: `"${book.title}" eliminato`,
       type: 'info',
@@ -651,7 +656,13 @@ export function Dashboard() {
         setPendingDeleteIds((prev) => prev.filter((x) => x !== id));
       },
     });
-  }, [rawBooks, finalizeDelete, toast]);
+  }, [finalizeDelete, toast]);
+
+  const handleDeleteBook = useCallback((id: string) => {
+    const book = rawBooks.find((b) => b.id === id);
+    if (!book) return;
+    setBookToConfirmDelete(book);
+  }, [rawBooks]);
 
   // Se l'utente esce dalla pagina o dalla Dashboard, conclude subito le eliminazioni in sospeso
   useEffect(() => {
@@ -1555,10 +1566,7 @@ export function Dashboard() {
               setInspectingBook(null);
               handleOpenEditBook(book);
             }}
-            onDeleteBook={(id) => {
-              setInspectingBook(null);
-              handleDeleteBook(id);
-            }}
+            onDeleteBook={handleDeleteBook}
             priorityRank={inspectingWantRank}
             totalWantCount={wantBooks.length}
             onShiftPriority={
@@ -1713,6 +1721,23 @@ export function Dashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Popup di conferma eliminazione libro */}
+      {bookToConfirmDelete && (
+        <ConfirmDeleteDialog
+          book={bookToConfirmDelete}
+          title="Eliminare questo libro?"
+          description={`Vuoi davvero rimuovere "${bookToConfirmDelete.title}" dalla tua libreria?`}
+          confirmLabel="Elimina libro"
+          cancelLabel="Annulla"
+          onCancel={() => setBookToConfirmDelete(null)}
+          onConfirm={() => {
+            const target = bookToConfirmDelete;
+            setBookToConfirmDelete(null);
+            executeDeleteBook(target);
+          }}
+        />
       )}
     </div>
   );

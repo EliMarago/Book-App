@@ -136,8 +136,14 @@ export function ChristmasShelfLights() {
 function ChristmasTreeProp() {
   return (
     <div className="relative w-[84px] sm:w-[96px] h-[108px] sm:h-[122px] select-none pointer-events-none flex items-end justify-center">
-      {/* Alone caldo soffuso delle lucine */}
-      <div className="absolute inset-x-2 top-2 bottom-4 rounded-full bg-amber-400/15 blur-xl" />
+      {/* Alone caldo soffuso delle lucine (gradiente puro senza filter: blur) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 55%, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.07) 45%, transparent 74%)',
+        }}
+      />
       <svg viewBox="0 0 110 136" className="w-full h-full overflow-visible drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)]">
         <defs>
           <linearGradient id="xmasPotGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -651,7 +657,13 @@ function SnowGlobeProp() {
 function ChristmasLanternProp() {
   return (
     <div className="relative w-[74px] sm:w-[84px] h-[94px] sm:h-[106px] select-none pointer-events-none flex items-end justify-center">
-      <div className="absolute inset-x-3 top-6 bottom-4 rounded-full bg-amber-400/20 blur-xl" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 58%, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0.08) 45%, transparent 74%)',
+        }}
+      />
       <svg viewBox="0 0 92 112" className="w-full h-full overflow-visible drop-shadow-[0_9px_12px_rgba(0,0,0,0.6)]">
         <defs>
           <linearGradient id="lanternMetal" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1078,7 +1090,13 @@ function AutumnHarvestProp() {
 function AutumnCandleAndAcornProp() {
   return (
     <div className="relative w-[76px] sm:w-[86px] h-[88px] sm:h-[98px] select-none pointer-events-none flex items-end justify-center">
-      <div className="absolute inset-x-4 top-4 bottom-4 rounded-full bg-amber-500/20 blur-xl" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 55%, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0.08) 45%, transparent 74%)',
+        }}
+      />
       <svg viewBox="0 0 96 102" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.6)]">
         <defs>
           <linearGradient id="amberGlassJar" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1123,7 +1141,13 @@ function AutumnCandleAndAcornProp() {
 function HalloweenJackOLanternProp() {
   return (
     <div className="relative w-[80px] sm:w-[90px] h-[88px] sm:h-[98px] select-none pointer-events-none flex items-end justify-center">
-      <div className="absolute inset-x-3 top-6 bottom-3 rounded-full bg-orange-500/20 blur-xl" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 60%, rgba(249, 115, 22, 0.24) 0%, rgba(249, 115, 22, 0.08) 45%, transparent 74%)',
+        }}
+      />
       <svg viewBox="0 0 100 102" className="w-full h-full overflow-visible drop-shadow-[0_9px_12px_rgba(0,0,0,0.65)]">
         <ellipse cx="50" cy="96" rx="34" ry="5" fill="rgba(0,0,0,0.65)" />
 
@@ -1155,7 +1179,13 @@ function HalloweenJackOLanternProp() {
 function HalloweenPotionAndCandlesProp() {
   return (
     <div className="relative w-[78px] sm:w-[88px] h-[92px] sm:h-[102px] select-none pointer-events-none flex items-end justify-center">
-      <div className="absolute inset-x-3 top-6 bottom-3 rounded-full bg-purple-500/20 blur-xl" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 60%, rgba(168, 85, 247, 0.24) 0%, rgba(168, 85, 247, 0.08) 45%, transparent 74%)',
+        }}
+      />
       <svg viewBox="0 0 98 106" className="w-full h-full overflow-visible drop-shadow-[0_9px_12px_rgba(0,0,0,0.65)]">
         <defs>
           <radialGradient id="potionPurple" cx="40%" cy="40%" r="60%">
@@ -1272,9 +1302,326 @@ function EasterNestAndEggsProp() {
   );
 }
 
+/** Pacchetti regalo natalizi impilati con nastri dorati e rametto d'abete */
+function ChristmasGiftStackProp() {
+  return (
+    <div className="relative w-[82px] sm:w-[92px] h-[86px] sm:h-[96px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 102 98" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.6)]">
+        <defs>
+          <linearGradient id="giftBoxEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#14532d" />
+            <stop offset="35%" stopColor="#15803d" />
+            <stop offset="100%" stopColor="#052e16" />
+          </linearGradient>
+          <linearGradient id="giftBoxCrimson" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#991b1b" />
+            <stop offset="35%" stopColor="#dc2626" />
+            <stop offset="100%" stopColor="#450a0a" />
+          </linearGradient>
+          <linearGradient id="giftGoldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#92400e" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="51" cy="93" rx="38" ry="4.5" fill="rgba(0,0,0,0.62)" />
+
+        {/* Scatola inferiore verde bosco */}
+        <rect x="16" y="61" width="70" height="30" rx="2.5" fill="url(#giftBoxEmerald)" stroke="#052e16" strokeWidth="0.9" />
+        <rect x="14" y="57" width="74" height="6" rx="2" fill="#166534" />
+        <rect x="47" y="57" width="8" height="34" fill="url(#giftGoldRibbon)" />
+        <rect x="16" y="73" width="70" height="5" fill="url(#giftGoldRibbon)" opacity="0.9" />
+
+        {/* Scatola superiore cremisi leggermente ruotata */}
+        <g transform="translate(0, -1)">
+          <rect x="27" y="34" width="48" height="24" rx="2.5" fill="url(#giftBoxCrimson)" stroke="#450a0a" strokeWidth="0.9" />
+          <rect x="25" y="30" width="52" height="5.5" rx="1.8" fill="#ef4444" />
+          <rect x="48" y="30" width="6" height="28" fill="url(#giftGoldRibbon)" />
+
+          {/* Fiocco scolpito in raso dorato */}
+          <path d="M51 30 C41 18, 31 24, 43 30 Z" fill="url(#giftGoldRibbon)" />
+          <path d="M51 30 C61 18, 71 24, 59 30 Z" fill="url(#giftGoldRibbon)" />
+          <circle cx="51" cy="29.5" r="3" fill="#fde047" stroke="#b45309" strokeWidth="0.7" />
+
+          {/* Rametto di pino e bacca rossa sotto il fiocco */}
+          <path d="M40 31 L33 28 M62 31 L69 28" stroke="#22c55e" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="45" cy="31" r="2" fill="#ef4444" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/** Gattino tigrato caldo che dorme acciambellato (versione da libreria per tutto l'anno) */
+function SleepingTabbyCatProp() {
+  return (
+    <div className="relative w-[90px] sm:w-[100px] h-[62px] sm:h-[70px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 114 66" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.58)]">
+        <defs>
+          <linearGradient id="tabbyWarmBody" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stopColor="#d97706" />
+            <stop offset="50%" stopColor="#b45309" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+          <radialGradient id="tabbyWarmFluff" cx="40%" cy="40%" r="60%">
+            <stop offset="0%" stopColor="#fffbeb" />
+            <stop offset="75%" stopColor="#fde68a" />
+            <stop offset="100%" stopColor="#f59e0b" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="58" cy="61" rx="45" ry="4.5" fill="rgba(0,0,0,0.62)" />
+        <path d="M28 57 C24 37 42 25 68 26 C92 27 104 38 104 51 C104 56 98 59 90 59 L32 59 Z" fill="url(#tabbyWarmBody)" />
+        <path d="M55 27 C57 34 57 41 55 46 M66 27 C68 34 68 42 66 47 M77 28 C79 35 79 42 77 48" stroke="#78350f" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        <path d="M100 49 C107 51 107 58 98 59.5 L66 59.5 C61 59.5 60 54 65 53.5 L93 53" fill="#92400e" />
+
+        {/* Zampine crema */}
+        <ellipse cx="22" cy="55.5" rx="7" ry="3.8" fill="url(#tabbyWarmFluff)" />
+        <ellipse cx="45" cy="56" rx="7" ry="3.8" fill="url(#tabbyWarmFluff)" />
+
+        {/* Orecchie e testa */}
+        <path d="M18 37 L14 24 L26 29 Z" fill="#92400e" />
+        <path d="M18.5 35 L16 27 L24 30 Z" fill="#fda4af" opacity="0.65" />
+        <path d="M48 37 L52 24 L40 29 Z" fill="#92400e" />
+        <path d="M47.5 35 L50 27 L42 30 Z" fill="#fda4af" opacity="0.65" />
+        <ellipse cx="33" cy="42" rx="17" ry="13.5" fill="url(#tabbyWarmBody)" />
+        <path d="M18 44 C18.5 52 25 55 33 55 C41 55 47.5 52 48 44 C43.5 47 38.5 47.5 33 47.5 C27.5 47.5 22.5 47 18 44 Z" fill="url(#tabbyWarmFluff)" />
+        <path d="M22 42 Q25.5 45.5 29 42 M37 42 Q40.5 45.5 44 42" stroke="#451a03" strokeWidth="1.7" strokeLinecap="round" fill="none" />
+        <polygon points="33,45.5 31.3,43.8 34.7,43.8" fill="#fb7185" />
+      </svg>
+    </div>
+  );
+}
+
+/** Lampada classica da biblioteca ("Banker's Lamp") in ottone brunito e vetro verde smeraldo */
+function BankerDeskLampProp() {
+  return (
+    <div className="relative w-[78px] sm:w-[88px] h-[94px] sm:h-[104px] select-none pointer-events-none flex items-end justify-center">
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.22) 0%, rgba(251, 191, 36, 0.06) 45%, transparent 72%)',
+        }}
+      />
+      <svg viewBox="0 0 96 108" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.6)]">
+        <defs>
+          <linearGradient id="bankerEmeraldShade" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#10b981" />
+            <stop offset="48%" stopColor="#047857" />
+            <stop offset="100%" stopColor="#064e3b" />
+          </linearGradient>
+          <linearGradient id="bankerBrassStem" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#92400e" />
+            <stop offset="48%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#78350f" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="48" cy="103" rx="31" ry="4.5" fill="rgba(0,0,0,0.62)" />
+
+        {/* Cono di luce calda proiettato verso il basso */}
+        <polygon points="24,44 72,44 82,98 14,98" fill="rgba(254, 240, 138, 0.12)" />
+
+        {/* Stelo e base tornita in ottone */}
+        <rect x="45" y="42" width="6" height="52" rx="2" fill="url(#bankerBrassStem)" />
+        <ellipse cx="48" cy="68" rx="6.5" ry="2.2" fill="#b45309" />
+        <path d="M26 100 C29 91, 67 91, 70 100 Z" fill="url(#bankerBrassStem)" />
+        <rect x="23" y="99" width="50" height="4" rx="1.8" fill="#451a03" />
+
+        {/* Catenella interruttore in ottone */}
+        <line x1="58" y1="44" x2="58" y2="61" stroke="#fde047" strokeWidth="1.3" strokeDasharray="1.5 1.5" />
+        <circle cx="58" cy="63" r="2.2" fill="#f59e0b" />
+
+        {/* Paralume iconico in vetro smeraldo */}
+        <path d="M24 22 L72 22 L80 43 L16 43 Z" fill="url(#bankerEmeraldShade)" stroke="#065f46" strokeWidth="1" />
+        <rect x="36" y="19" width="24" height="4" rx="1.8" fill="url(#bankerBrassStem)" />
+        <line x1="27" y1="26" x2="21" y2="40" stroke="rgba(255,255,255,0.45)" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+/** Tazza autunnale in gres caldo con infuso fumante, cannella e foglia d'acero */
+function AutumnTeacupProp() {
+  return (
+    <div className="relative w-[80px] sm:w-[90px] h-[84px] sm:h-[92px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 98 96" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.58)]">
+        <defs>
+          <linearGradient id="autumnClayMug" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9a3412" />
+            <stop offset="38%" stopColor="#ea580c" />
+            <stop offset="100%" stopColor="#7c2d12" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="48" cy="91" rx="35" ry="4.5" fill="rgba(0,0,0,0.6)" />
+
+        {/* Vapore caldo */}
+        <path d="M39 36 Q35 26 41 19 Q45 12 41 6" fill="none" stroke="rgba(255,247,237,0.42)" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M52 34 Q48 24 54 17 Q58 10 54 4" fill="none" stroke="rgba(255,247,237,0.32)" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Piattino in legno */}
+        <ellipse cx="46" cy="88" rx="30" ry="4" fill="#78350f" stroke="#451a03" strokeWidth="0.9" />
+
+        {/* Manico e corpo tazza */}
+        <path d="M66 56 C79 56, 79 79, 65 79" fill="none" stroke="url(#autumnClayMug)" strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M24 48 L68 48 C67 74, 62 86, 46 86 C30 86, 25 74, 24 48 Z" fill="url(#autumnClayMug)" />
+        <ellipse cx="46" cy="48" rx="22" ry="4.5" fill="#fef3c7" stroke="#c2410c" strokeWidth="1" />
+        <ellipse cx="46" cy="48.5" rx="19" ry="3.2" fill="#b45309" />
+
+        {/* Stecca di cannella immersa */}
+        <rect x="52" y="34" width="4.5" height="16" rx="1.5" transform="rotate(18 52 34)" fill="#78350f" />
+        <path d="M29 54 C29 68, 32 76, 35 80" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+/** Gattino nero seduto con occhi ambrati e medaglietta a mezzaluna */
+function HalloweenBlackCatProp() {
+  return (
+    <div className="relative w-[76px] sm:w-[86px] h-[92px] sm:h-[102px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 96 106" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.65)]">
+        <defs>
+          <linearGradient id="blackCatCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="45%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090d16" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="48" cy="101" rx="30" ry="4.5" fill="rgba(0,0,0,0.65)" />
+
+        {/* Coda sinuosa */}
+        <path d="M62 95 C79 94, 84 74, 75 64 C71 60, 67 65, 71 70 C76 76, 72 89, 60 90" fill="none" stroke="#1e293b" strokeWidth="5.5" strokeLinecap="round" />
+
+        {/* Corpo seduto */}
+        <path d="M31 98 C28 72, 34 54, 46 54 C58 54, 64 72, 61 98 Z" fill="url(#blackCatCoat)" />
+        <ellipse cx="38" cy="97" rx="5.5" ry="3" fill="#1e293b" />
+        <ellipse cx="54" cy="97" rx="5.5" ry="3" fill="#1e293b" />
+
+        {/* Testa e orecchie appuntite */}
+        <path d="M31 36 L28 19 L41 28 Z" fill="#1e293b" />
+        <path d="M61 36 L64 19 L51 28 Z" fill="#1e293b" />
+        <circle cx="46" cy="39" r="15" fill="url(#blackCatCoat)" />
+
+        {/* Occhi dorati luminosi */}
+        <ellipse cx="40" cy="38" rx="3.4" ry="2.6" fill="#facc15" />
+        <ellipse cx="40" cy="38" rx="1" ry="2.2" fill="#090d16" />
+        <ellipse cx="52" cy="38" rx="3.4" ry="2.6" fill="#facc15" />
+        <ellipse cx="52" cy="38" rx="1" ry="2.2" fill="#090d16" />
+
+        {/* Collarino viola e ciondolo dorato */}
+        <path d="M35 52 Q46 56 57 52" fill="none" stroke="#9333ea" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="46" cy="56.5" r="2.8" fill="#fbbf24" />
+      </svg>
+    </div>
+  );
+}
+
+/** Coniglietto minimalista in ceramica smaltata avorio con fiocchetto pastello */
+function EasterCeramicBunnyProp() {
+  return (
+    <div className="relative w-[74px] sm:w-[84px] h-[92px] sm:h-[102px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 92 106" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.56)]">
+        <defs>
+          <radialGradient id="ceramicIvoryBunny" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="60%" stopColor="#f5f5f4" />
+            <stop offset="100%" stopColor="#d6d3d1" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="46" cy="101" rx="28" ry="4.5" fill="rgba(0,0,0,0.58)" />
+
+        {/* Orecchie lunghe in ceramica */}
+        <ellipse cx="39" cy="28" rx="5.5" ry="18" transform="rotate(-8 39 28)" fill="url(#ceramicIvoryBunny)" stroke="#d6d3d1" strokeWidth="0.8" />
+        <ellipse cx="39" cy="29" rx="2.5" ry="12" transform="rotate(-8 39 29)" fill="#fbcfe8" opacity="0.65" />
+        <ellipse cx="53" cy="28" rx="5.5" ry="18" transform="rotate(8 53 28)" fill="url(#ceramicIvoryBunny)" stroke="#d6d3d1" strokeWidth="0.8" />
+        <ellipse cx="53" cy="29" rx="2.5" ry="12" transform="rotate(8 53 29)" fill="#fbcfe8" opacity="0.65" />
+
+        {/* Corpo e codina */}
+        <circle cx="63" cy="90" r="6" fill="url(#ceramicIvoryBunny)" />
+        <ellipse cx="46" cy="78" rx="18" ry="21" fill="url(#ceramicIvoryBunny)" stroke="#d6d3d1" strokeWidth="0.8" />
+        <circle cx="46" cy="49" r="13.5" fill="url(#ceramicIvoryBunny)" stroke="#d6d3d1" strokeWidth="0.8" />
+
+        {/* Occhietto e nasino delicati */}
+        <circle cx="41" cy="47" r="1.4" fill="#57534e" />
+        <circle cx="51" cy="47" r="1.4" fill="#57534e" />
+        <polygon points="46,51.5 44.3,49.8 47.7,49.8" fill="#f472b6" />
+
+        {/* Fiocchetto rosa cipria al collo */}
+        <path d="M46 61 C39 56, 36 63, 44 63 Z" fill="#f472b6" />
+        <path d="M46 61 C53 56, 56 63, 48 63 Z" fill="#f472b6" />
+        <circle cx="46" cy="61.5" r="2" fill="#ec4899" />
+      </svg>
+    </div>
+  );
+}
+
+function getHolidayDecorationPool(
+  effectiveHoliday: Exclude<BookshelfHoliday, 'auto'>
+): Array<() => React.ReactElement> {
+  switch (effectiveHoliday) {
+    case 'christmas':
+      return [
+        ChristmasTreeProp,
+        SleepingSantaCatProp,
+        SnowGlobeProp,
+        ChristmasLanternProp,
+        SnowmanProp,
+        ChristmasCocoaAndNutcrackerProp,
+        ChristmasGiftStackProp,
+      ];
+    case 'halloween':
+      return [
+        HalloweenJackOLanternProp,
+        HalloweenPotionAndCandlesProp,
+        HalloweenBlackCatProp,
+        HourglassAndJournalProp,
+        VintageGlobeProp,
+        AutumnCandleAndAcornProp,
+      ];
+    case 'easter':
+      return [
+        EasterTulipsVaseProp,
+        EasterNestAndEggsProp,
+        EasterCeramicBunnyProp,
+        MonsteraPlantProp,
+        CeramicBonsaiProp,
+        SleepingTabbyCatProp,
+      ];
+    case 'autumn':
+      return [
+        AutumnHarvestProp,
+        AutumnCandleAndAcornProp,
+        AutumnTeacupProp,
+        HourglassAndJournalProp,
+        VintageGlobeProp,
+        SleepingTabbyCatProp,
+      ];
+    case 'none':
+    default:
+      return [
+        MonsteraPlantProp,
+        VintageGlobeProp,
+        HourglassAndJournalProp,
+        CeramicBonsaiProp,
+        SleepingTabbyCatProp,
+        BankerDeskLampProp,
+      ];
+  }
+}
+
+export function getBookshelfDecorationCount(holiday: BookshelfHoliday): number {
+  const effectiveHoliday = holiday === 'auto' ? getAutoHoliday() : holiday;
+  return getHolidayDecorationPool(effectiveHoliday).length;
+}
+
 /**
- * Seleziona la decorazione realistica in base al tema scelto e all'indice della mensola,
- * variando gli oggetti da un ripiano all'altro.
+ * Restituisce un oggetto decorativo UNICO per ogni indice `shelfIndex` (senza mai ripetere lo stesso oggetto).
  */
 export function BookshelfDecoration({
   holiday,
@@ -1284,43 +1631,10 @@ export function BookshelfDecoration({
   shelfIndex?: number;
 }): React.ReactElement | null {
   const effectiveHoliday = holiday === 'auto' ? getAutoHoliday() : holiday;
-
-  switch (effectiveHoliday) {
-    case 'christmas': {
-      const idx = shelfIndex % 6;
-      if (idx === 0) return <ChristmasTreeProp />;
-      if (idx === 1) return <SleepingSantaCatProp />;
-      if (idx === 2) return <SnowmanProp />;
-      if (idx === 3) return <SnowGlobeProp />;
-      if (idx === 4) return <ChristmasLanternProp />;
-      return <ChristmasCocoaAndNutcrackerProp />;
-    }
-
-    case 'halloween': {
-      const idx = shelfIndex % 2;
-      if (idx === 0) return <HalloweenJackOLanternProp />;
-      return <HalloweenPotionAndCandlesProp />;
-    }
-
-    case 'easter': {
-      const idx = shelfIndex % 2;
-      if (idx === 0) return <EasterTulipsVaseProp />;
-      return <EasterNestAndEggsProp />;
-    }
-
-    case 'autumn': {
-      const idx = shelfIndex % 2;
-      if (idx === 0) return <AutumnHarvestProp />;
-      return <AutumnCandleAndAcornProp />;
-    }
-
-    case 'none':
-    default: {
-      const idx = shelfIndex % 4;
-      if (idx === 0) return <MonsteraPlantProp />;
-      if (idx === 1) return <VintageGlobeProp />;
-      if (idx === 2) return <HourglassAndJournalProp />;
-      return <CeramicBonsaiProp />;
-    }
+  const pool = getHolidayDecorationPool(effectiveHoliday);
+  if (shelfIndex < 0 || shelfIndex >= pool.length) {
+    return null;
   }
+  const PropComponent = pool[shelfIndex];
+  return <PropComponent />;
 }
