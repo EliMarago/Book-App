@@ -63,7 +63,8 @@ export function CoverImage({
     }
   }, [currentSrc, settled]);
 
-  const resolvedLoading = loading ?? (priority ? 'eager' : 'lazy');
+  const resolvedLoading = loading ?? (priority || alreadyCached ? 'eager' : 'lazy');
+  const resolvedDecoding = alreadyCached ? 'sync' : 'async';
   const resolvedFetchPriority = fetchPriority ?? (priority ? 'high' : undefined);
 
   return (
@@ -76,7 +77,7 @@ export function CoverImage({
       )}
       <img
         ref={imgRef}
-        decoding="async"
+        decoding={resolvedDecoding}
         loading={resolvedLoading}
         fetchPriority={resolvedFetchPriority}
         {...props}

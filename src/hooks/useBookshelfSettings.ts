@@ -436,7 +436,8 @@ export function useBookshelfSettings() {
 
   const setShelfStyle = useCallback(
     (shelfStyle: ShelfStyle) => {
-      updateSettings((prev) => ({ ...prev, shelfStyle }), true);
+      if (settingsRef.current.shelfStyle === shelfStyle) return;
+      updateSettings((prev) => ({ ...prev, shelfStyle }), false);
     },
     [updateSettings]
   );

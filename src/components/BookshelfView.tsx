@@ -500,12 +500,15 @@ export function BookshelfView({
     const el = bookcaseRef.current;
     const updateWidth = () => {
       if (typeof window !== 'undefined') {
-        setViewportWidth(window.innerWidth);
+        const nextViewport = Math.round(window.innerWidth);
+        setViewportWidth((prev) => (Math.abs(prev - nextViewport) >= 2 ? nextViewport : prev));
       }
       if (el && el.clientWidth > 0) {
-        setBookcaseWidth(el.clientWidth);
+        const nextWidth = Math.round(el.clientWidth);
+        setBookcaseWidth((prev) => (Math.abs(prev - nextWidth) >= 2 ? nextWidth : prev));
       } else if (typeof window !== 'undefined') {
-        setBookcaseWidth(Math.min(window.innerWidth - 32, 1120));
+        const fallbackWidth = Math.round(Math.min(window.innerWidth - 32, 1120));
+        setBookcaseWidth((prev) => (Math.abs(prev - fallbackWidth) >= 2 ? fallbackWidth : prev));
       }
     };
     updateWidth();
@@ -1441,11 +1444,11 @@ export function BookshelfView({
         ref={bookcaseRef}
         className={
           customization.background === 'brick'
-            ? 'bookshelf-brick-wall rounded-3xl p-2 sm:p-5 shadow-2xl transition-all duration-300 overflow-hidden'
+            ? 'bookshelf-brick-wall rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
             : customization.background === 'boiserie'
-              ? 'bookshelf-wall-boiserie rounded-3xl p-2 sm:p-5 shadow-2xl transition-all duration-300 overflow-hidden'
+              ? 'bookshelf-wall-boiserie rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
               : customization.background === 'plaster'
-                ? 'bookshelf-wall-plaster rounded-3xl p-2 sm:p-5 shadow-2xl transition-all duration-300 overflow-hidden'
+                ? 'bookshelf-wall-plaster rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
                 : 'relative'
         }
       >
@@ -1773,7 +1776,7 @@ export function BookshelfView({
                       }
 
                       return (
-                        <div className="space-y-5 sm:space-y-6">
+                        <div key={`${section.id}-covers`} className="space-y-5 sm:space-y-6">
                           {coverRows.map((coverRow, rIdx) => (
                             <div key={`${section.id}-cover-row-${rIdx}`} className="relative">
                               {/* Fila di volumi 3D appoggiati fisicamente sopra la tavola in legno */}
@@ -1869,7 +1872,7 @@ export function BookshelfView({
                                           }${book.title} — ${book.author}`}
                                       >
                                         {/* Volume fisico 3D: copertina pulita + blocco fogli sporgente + quarta di copertina */}
-                                        <div className="relative w-full transition-transform duration-300 group-hover:scale-[1.03]">
+                                        <div className="relative w-full transition-transform duration-200 sm:group-hover:scale-[1.03]">
                                           {book.status === 'reading' && (
                                             <BookmarkRibbon className="right-[14%]" width={9} up={6} down={22} />
                                           )}
@@ -1894,7 +1897,7 @@ export function BookshelfView({
                                               <CoverImage
                                                 src={book.cover_url}
                                                 alt={book.title}
-                                                priority={section.id === 'reading' || rIdx === 0}
+                                                priority={section.id === 'reading' || rIdx <= 1}
                                                 className="w-full h-full object-cover"
                                               />
                                             ) : (
@@ -2217,7 +2220,7 @@ export function BookshelfView({
                       }
 
                       return (
-                        <div className="space-y-6 sm:space-y-7">
+                        <div key={`${section.id}-${shelfStyle}`} className="space-y-6 sm:space-y-7">
                           {rows.map((row, rIdx) => (
                             <div key={`${section.id}-row-${rIdx}`} className="relative">
                               {/* Area libri appoggiati fisicamente sopra il piano 3D della mensola */}
@@ -2302,7 +2305,7 @@ export function BookshelfView({
                                       if (isFaceOut && book.cover_url) {
                                         return (
                                           <div
-                                            key={book.id}
+                                            key={`${book.id}-fo`}
                                             role="button"
                                             tabIndex={0}
                                             data-reorder-section={isDraggable && reorderSectionId ? reorderSectionId : undefined}
@@ -2449,7 +2452,7 @@ export function BookshelfView({
                                       // B) DORSO CILINDRICO 3D OPACO CON NERVATURE INCISE, TITOLO IN BASSO E COGNOME AUTORE IN ALTO
                                       return (
                                         <div
-                                          key={book.id}
+                                          key={`${book.id}-sp`}
                                           className={`group relative shrink-0 transition-transform duration-200 sm:hover:-translate-y-3 ${isJustMoved ? 'book-just-moved' : ''}`}
                                         >
                                           <div
@@ -2509,7 +2512,7 @@ export function BookshelfView({
                                                 }${book.title} — ${book.author}`
                                             }
                                           >
-                                            {/* Copertina reale sfocata sul dorso 3D (miniatura piccola e caricamento lazy per restare leggeri) */}
+                                            {/* Copertina reale sfocata sul dorso 3D (filtro GPU singolo leggero anti-sfarfallio mobile) */}
                                             {book.cover_url ? (
                                               <div
                                                 aria-hidden="true"
@@ -2518,11 +2521,11 @@ export function BookshelfView({
                                                 <CoverImage
                                                   src={book.cover_url}
                                                   alt=""
-                                                  priority={section.id === 'reading'}
-                                                  className="w-full h-full object-cover object-center scale-[1.12] blur-[2.75px] sm:blur-[1.5px] saturate-[1.15] brightness-[0.82] contrast-[1.06]"
+                                                  priority={section.id === 'reading' || rIdx === 0}
+                                                  className="w-full h-full object-cover object-center scale-[1.08] blur-[1.5px]"
                                                 />
                                                 {/* Velatura verticale morbida per garantire contrasto al titolo e profondità cilindrica */}
-                                                <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/38 to-black/62" />
+                                                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/42 to-black/68" />
                                               </div>
                                             ) : (
                                               spine.twoToneCap && (
