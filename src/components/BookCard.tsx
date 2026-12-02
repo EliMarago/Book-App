@@ -23,7 +23,6 @@ import {
   formatReadingStartDate,
   markLocalMutation,
 } from '@/lib/bookDates';
-import { fetchBookCover } from '@/lib/bookCoverApi';
 import { StarRating } from './StarRating';
 import { CoverImage } from './CoverImage';
 import { FinishBookDialog } from './FinishBookDialog';
@@ -60,6 +59,8 @@ function BookCardComponent({
   const [notes] = useState<Note[] | null>(null);
   const [notesCount, setNotesCount] = useState<number>(book.notes_count ?? 0);
   const [autoFetchingCover, setAutoFetchingCover] = useState(false);
+  const [coverErrorUrl, setCoverErrorUrl] = useState<string | null>(null);
+  const coverFailed = Boolean(book.cover_url && coverErrorUrl === book.cover_url);
 
   // Stato per l'aggiornamento rapido dell'avanzamento pagine
   const [editingProgress, setEditingProgress] = useState(false);
@@ -306,6 +307,7 @@ function BookCardComponent({
   const handleAutoFetchCover = async () => {
     setAutoFetchingCover(true);
     try {
+      const { fetchBookCover } = await import('@/lib/bookCoverApi');
       const cover = await fetchBookCover(book.title, book.author);
       if (cover) {
         const { data: updated } = await supabase
@@ -542,18 +544,16 @@ function BookCardComponent({
               className="relative w-20 lg:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-stone-900 light:bg-stone-100 flex items-center justify-center shadow-md border border-stone-800/80 light:border-stone-200 book-spine-effect group/cover cursor-pointer"
               title={book.cover_url ? 'Clicca per aprire la Scheda Libro e la trama' : 'Clicca per cercare la copertina in automatico'}
             >
-            {book.cover_url ? (
+            {book.cover_url && !coverFailed ? (
               <CoverImage
                 src={book.cover_url}
                 alt={`Copertina di ${book.title}`}
-                loading="lazy"
-                decoding="async"
+                priority={highlight || book.status === 'reading'}
                 className="w-full h-full object-cover group-hover/cover:scale-105"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                }}
+                onError={() => setCoverErrorUrl(book.cover_url)}
               />
+            ) : book.cover_url && coverFailed ? (
+              <ImageOff size={24} className="text-stone-600 light:text-stone-400" />
             ) : (
               <div className="flex flex-col items-center justify-center p-1.5 text-center">
                 <BookMarked size={28} className="text-stone-600 light:text-stone-400 mb-1" />
@@ -581,7 +581,6 @@ function BookCardComponent({
                 </span>
               </div>
             )}
-            <ImageOff size={24} className="text-stone-600 light:text-stone-400 hidden" />
 
             {!book.cover_url && (
               <button

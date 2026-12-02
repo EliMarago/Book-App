@@ -43,7 +43,9 @@ import {
   getAutoHoliday,
   getBookshelfDecorationCount,
 } from './BookshelfDecorations';
-import { BookshelfCustomizationModal } from './BookshelfCustomizationModal';
+const BookshelfCustomizationModal = lazy(() =>
+  import('./BookshelfCustomizationModal').then((m) => ({ default: m.BookshelfCustomizationModal }))
+);
 import { useBookshelfSettings } from '@/hooks/useBookshelfSettings';
 import { BookmarkRibbon } from './BookmarkRibbon';
 import { ReadingShelfProgressStrip } from './ReadingShelfProgressStrip';
@@ -425,14 +427,17 @@ export function BookshelfView({
     }
     return initial;
   });
+  const coverSpinePalettesRef = useRef(coverSpinePalettes);
+  coverSpinePalettesRef.current = coverSpinePalettes;
 
   useEffect(() => {
     let cancelled = false;
+    const currentPalettes = coverSpinePalettesRef.current;
 
     // Sincronizza subito eventuali colori già presenti nella cache in memoria (0ms)
     const newlyCached: Record<string, ExtractedSpinePalette> = {};
     for (const b of books) {
-      if (b.cover_url && !coverSpinePalettes[b.cover_url]) {
+      if (b.cover_url && !currentPalettes[b.cover_url]) {
         const cached = getCachedCoverSpinePalette(b.cover_url);
         if (cached) newlyCached[b.cover_url] = cached;
       }
@@ -444,14 +449,14 @@ export function BookshelfView({
     const toExtract = books.filter(
       (b) =>
         b.cover_url &&
-        !coverSpinePalettes[b.cover_url] &&
+        !currentPalettes[b.cover_url] &&
+        !newlyCached[b.cover_url] &&
         !isCoverSpineExtractionSkipped(b.cover_url)
     );
 
     if (toExtract.length === 0) return;
 
-    // Rimanda l'estrazione canvas dopo il primo render e processa a piccoli blocchi
-    // per non rallentare l'apertura dello scaffale o il caricamento delle copertine frontali
+    // Rimanda l'estrazione canvas dopo che le copertine visibili si sono già caricate
     const timer = setTimeout(async () => {
       const updates: Record<string, ExtractedSpinePalette> = {};
       const BATCH_SIZE = 4;
@@ -473,13 +478,13 @@ export function BookshelfView({
       if (!cancelled && Object.keys(updates).length > 0) {
         setCoverSpinePalettes((prev) => ({ ...prev, ...updates }));
       }
-    }, 1400);
+    }, 2800);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [books, coverSpinePalettes]);
+  }, [books]);
 
   // Misurazione reattiva della larghezza reale dello scaffale per disporre i libri su un unico piano da Web
   // e andare a capo su più piani da Mobile solo quando il ripiano è effettivamente pieno
@@ -1889,8 +1894,8 @@ export function BookshelfView({
                                               <CoverImage
                                                 src={book.cover_url}
                                                 alt={book.title}
+                                                priority={section.id === 'reading' || rIdx === 0}
                                                 className="w-full h-full object-cover"
-                                                loading="lazy"
                                               />
                                             ) : (
                                               /* Copertina telata classica per libri senza immagine */
@@ -2358,8 +2363,8 @@ export function BookshelfView({
                                                 <CoverImage
                                                   src={book.cover_url}
                                                   alt={book.title}
+                                                  priority={section.id === 'reading' || rIdx === 0}
                                                   className="w-full h-full object-cover"
-                                                  loading="lazy"
                                                 />
 
                                                 {/* Barra avanzamento pagine in basso se in lettura */}
@@ -2513,9 +2518,7 @@ export function BookshelfView({
                                                 <CoverImage
                                                   src={book.cover_url}
                                                   alt=""
-                                                  thumbWidth={120}
-                                                  loading="lazy"
-                                                  decoding="async"
+                                                  priority={section.id === 'reading'}
                                                   className="w-full h-full object-cover object-center scale-[1.12] blur-[2.75px] sm:blur-[1.5px] saturate-[1.15] brightness-[0.82] contrast-[1.06]"
                                                 />
                                                 {/* Velatura verticale morbida per garantire contrasto al titolo e profondità cilindrica */}
@@ -2796,11 +2799,13 @@ export function BookshelfView({
 
       {/* MODALE DI PERSONALIZZAZIONE DELLA LIBRERIA */}
       {isCustomizing && (
-        <BookshelfCustomizationModal
-          customization={customization}
-          onChange={handleUpdateCustomization}
-          onClose={() => setIsCustomizing(false)}
-        />
+        <Suspense fallback={null}>
+          <BookshelfCustomizationModal
+            customization={customization}
+            onChange={handleUpdateCustomization}
+            onClose={() => setIsCustomizing(false)}
+          />
+        </Suspense>
       )}
 
       {/* ANTEPRIMA FLUTTUANTE 60FPS DURANTE IL TRASCINAMENTO (TOUCH E MOUSE) */}
@@ -2825,7 +2830,7 @@ export function BookshelfView({
                 <CoverImage
                   src={activePointerDrag.book.cover_url}
                   alt=""
-                  thumbWidth={80}
+                  priority
                   className="w-full h-full object-cover"
                 />
               </div>

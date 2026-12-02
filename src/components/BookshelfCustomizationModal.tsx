@@ -2,33 +2,25 @@ import React, { useEffect } from 'react';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { X, RotateCcw, Check, Palette, Sparkles, Eye, SunMedium } from 'lucide-react';
 import {
-  type BookshelfHoliday,
   HOLIDAY_OPTIONS,
   BookshelfDecoration,
   ChristmasShelfLights,
   getAutoHoliday,
 } from './BookshelfDecorations';
+import {
+  DEFAULT_BOOKSHELF_CUSTOMIZATION,
+  type BookshelfCustomization,
+  type LightsSetting,
+  type ShelfWallBackground,
+  type ShelfWoodType,
+} from '@/lib/bookshelfTypes';
 
-export type ShelfWoodType = 'walnut' | 'oak' | 'cherry' | 'white' | 'ebony';
-export type ShelfWallBackground = 'clean' | 'brick' | 'boiserie' | 'plaster';
-export type LightsSetting = 'auto' | 'always' | 'off';
-
-export interface BookshelfCustomization {
-  wood: ShelfWoodType;
-  background: ShelfWallBackground;
-  holiday: BookshelfHoliday;
-  showDecorations: boolean;
-  lights: LightsSetting;
-  showShelfLabels: boolean;
-}
-
-export const DEFAULT_BOOKSHELF_CUSTOMIZATION: BookshelfCustomization = {
-  wood: 'walnut',
-  background: 'boiserie',
-  holiday: 'christmas',
-  showDecorations: true,
-  lights: 'always',
-  showShelfLabels: false,
+export {
+  DEFAULT_BOOKSHELF_CUSTOMIZATION,
+  type BookshelfCustomization,
+  type LightsSetting,
+  type ShelfWallBackground,
+  type ShelfWoodType,
 };
 
 const WOOD_OPTIONS: { id: ShelfWoodType; label: string; desc: string; sampleGradient: string }[] = [

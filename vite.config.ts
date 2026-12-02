@@ -59,6 +59,22 @@ export default defineConfig({
               },
             },
           },
+          {
+            urlPattern:
+              /^https:\/\/(.*\.mzstatic\.com|covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|.*\.media-amazon\.com|.*\.ssl-images-amazon\.com|.*\.supabase\.co\/storage\/v1\/object\/public\/)\/.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'book-covers-cache',
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+                purgeOnQuotaError: true,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
         ],
       },
     }),

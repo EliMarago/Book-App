@@ -1,6 +1,7 @@
 import React from 'react';
+import type { BookshelfHoliday } from '@/lib/bookshelfTypes';
 
-export type BookshelfHoliday = 'auto' | 'none' | 'christmas' | 'halloween' | 'easter' | 'autumn';
+export type { BookshelfHoliday };
 
 export const HOLIDAY_OPTIONS: {
   id: BookshelfHoliday;

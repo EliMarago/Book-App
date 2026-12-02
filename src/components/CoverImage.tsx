@@ -1,29 +1,70 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { optimizeCoverUrl } from '@/lib/coverUrl';
+
+// Cache in memoria degli URL già caricati in questa sessione:
+// evita il flash del segnaposto e il ritardo di dissolvenza quando si cambia scheda o vista.
+const loadedCoverUrls = new Set<string>();
+const MAX_LOADED_CACHE = 500;
+
+function rememberLoadedUrl(url: string) {
+  if (loadedCoverUrls.size >= MAX_LOADED_CACHE) {
+    const first = loadedCoverUrls.values().next().value;
+    if (first) loadedCoverUrls.delete(first);
+  }
+  loadedCoverUrls.add(url);
+}
 
 type CoverImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
   src: string;
-  /** Larghezza della miniatura da richiedere al server (default 300px, adatta a schermi retina) */
+  /** Larghezza canonica della miniatura (default 300px, condivisa tra Schede, Scaffale e Modali per massimizzare la cache) */
   thumbWidth?: number;
+  /** Imposta caricamento immediato ad alta priorità per le copertine visibili subito in cima allo schermo */
+  priority?: boolean;
 };
 
 /**
- * Copertina leggera e con caricamento morbido:
- * - chiede al server una miniatura ridimensionata (meno dati e meno lavoro di decodifica);
- * - se la miniatura non è disponibile ripiega sull'immagine originale;
- * - mentre l'immagine arriva mostra un segnaposto animato, poi la fa apparire in dissolvenza;
- * - se anche l'originale fallisce, il segnaposto sparisce e resta il fallback del componente padre.
+ * Copertina leggera e reattiva:
+ * - normalizza l'URL verso una miniatura canonica condivisa tra tutte le viste (1 solo download + cache PWA);
+ * - se già caricata in sessione o in cache browser appare istantaneamente a 0ms senza dissolvenza;
+ * - se la miniatura ottimizzata fallisce ripiega sull'URL originale.
  */
-export function CoverImage({ src, thumbWidth = 300, className = '', onLoad, onError, ...props }: CoverImageProps) {
+export function CoverImage({
+  src,
+  thumbWidth = 300,
+  priority = false,
+  className = '',
+  loading,
+  fetchPriority,
+  onLoad,
+  onError,
+  ...props
+}: CoverImageProps) {
   const optimized = optimizeCoverUrl(src, thumbWidth);
   const [useOriginalFor, setUseOriginalFor] = useState<string | null>(null);
   const currentSrc = useOriginalFor === src ? src : optimized;
 
-  const [settledSrc, setSettledSrc] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [instant, setInstant] = useState(false);
-  const settled = settledSrc === currentSrc;
-  const visible = settled && loaded;
+  const alreadyCached = loadedCoverUrls.has(currentSrc);
+  const [settledSrc, setSettledSrc] = useState<string | null>(() => (alreadyCached ? currentSrc : null));
+  const [loaded, setLoaded] = useState<boolean>(() => alreadyCached);
+  const [instant, setInstant] = useState<boolean>(() => alreadyCached);
+
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const settled = alreadyCached || settledSrc === currentSrc;
+  const visible = alreadyCached || (settled && loaded);
+
+  useLayoutEffect(() => {
+    const el = imgRef.current;
+    if (!el || settled) return;
+    if (el.complete && el.naturalWidth > 0) {
+      rememberLoadedUrl(currentSrc);
+      setInstant(true);
+      setSettledSrc(currentSrc);
+      setLoaded(true);
+    }
+  }, [currentSrc, settled]);
+
+  const resolvedLoading = loading ?? (priority ? 'eager' : 'lazy');
+  const resolvedFetchPriority = fetchPriority ?? (priority ? 'high' : undefined);
 
   return (
     <>
@@ -34,24 +75,20 @@ export function CoverImage({ src, thumbWidth = 300, className = '', onLoad, onEr
         />
       )}
       <img
+        ref={imgRef}
         decoding="async"
+        loading={resolvedLoading}
+        fetchPriority={resolvedFetchPriority}
         {...props}
         src={currentSrc}
-        ref={(el) => {
-          // Immagini già in cache: mostrate subito senza animazione di dissolvenza
-          if (el?.complete && el.naturalWidth > 0 && !settled) {
-            setInstant(true);
-            setSettledSrc(currentSrc);
-            setLoaded(true);
-          }
-        }}
         onLoad={(e) => {
+          rememberLoadedUrl(currentSrc);
           setSettledSrc(currentSrc);
           setLoaded(true);
           onLoad?.(e);
         }}
         onError={(e) => {
-          // La miniatura non esiste: riprova con l'URL originale prima di arrendersi
+          // La miniatura ottimizzata non è disponibile: riprova con l'URL originale prima di arrendersi
           if (currentSrc !== src) {
             setInstant(false);
             setUseOriginalFor(src);
@@ -61,9 +98,8 @@ export function CoverImage({ src, thumbWidth = 300, className = '', onLoad, onEr
           setLoaded(false);
           onError?.(e);
         }}
-        className={`${className} ${instant ? '' : 'transition-opacity duration-200'} ${visible ? 'opacity-100' : 'opacity-0'}`}
+        className={`${className} ${instant || alreadyCached ? '' : 'transition-opacity duration-150'} ${visible ? 'opacity-100' : 'opacity-0'}`}
       />
     </>
   );
 }
-

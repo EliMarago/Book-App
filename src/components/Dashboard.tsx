@@ -50,15 +50,28 @@ import { checkForAppUpdate } from '@/lib/pwaUpdater';
 import { BookCard } from './BookCard';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { EmptyReadingShelf } from './EmptyReadingShelf';
-import { BookshelfView } from './BookshelfView';
-import { ReadBooksByYear } from './ReadBooksByYear';
 import { ReadingChallenge } from './ReadingChallenge';
-import {
-  ProfileSettingsModal,
-  READER_AVATARS,
-  getStoredProfileAvatar,
-} from './ProfileSettingsModal';
+import { READER_AVATARS, getStoredProfileAvatar } from '@/lib/profileAvatars';
 
+const loadBookshelfView = () =>
+  import('./BookshelfView').then((m) => ({ default: m.BookshelfView }));
+
+// Se l'utente apre abitualmente l'app in vista Scaffale, avvia subito il download parallelo del chunk
+try {
+  if (typeof window !== 'undefined' && localStorage.getItem('bookshelf_display_mode') === 'shelf') {
+    void loadBookshelfView();
+  }
+} catch {
+  // ignore
+}
+
+const BookshelfView = lazy(loadBookshelfView);
+const ReadBooksByYear = lazy(() =>
+  import('./ReadBooksByYear').then((m) => ({ default: m.ReadBooksByYear }))
+);
+const ProfileSettingsModal = lazy(() =>
+  import('./ProfileSettingsModal').then((m) => ({ default: m.ProfileSettingsModal }))
+);
 const BookDetailModal = lazy(() =>
   import('./BookDetailModal').then((m) => ({ default: m.BookDetailModal }))
 );
@@ -659,10 +672,10 @@ export function Dashboard() {
   }, [finalizeDelete, toast]);
 
   const handleDeleteBook = useCallback((id: string) => {
-    const book = rawBooks.find((b) => b.id === id);
+    const book = rawBooksRef.current.find((b) => b.id === id);
     if (!book) return;
     setBookToConfirmDelete(book);
-  }, [rawBooks]);
+  }, []);
 
   // Se l'utente esce dalla pagina o dalla Dashboard, conclude subito le eliminazioni in sospeso
   useEffect(() => {
@@ -737,12 +750,17 @@ export function Dashboard() {
     [books]
   );
 
-  const stats = {
-    total: books.length,
-    reading: books.filter((b) => b.status === 'reading').length,
-    completed: books.filter((b) => b.status === 'completed').length,
-    want: books.filter((b) => b.status === 'want').length,
-  };
+  const stats = useMemo(() => {
+    let reading = 0;
+    let completed = 0;
+    let want = 0;
+    for (const b of books) {
+      if (b.status === 'reading') reading += 1;
+      else if (b.status === 'completed') completed += 1;
+      else if (b.status === 'want') want += 1;
+    }
+    return { total: books.length, reading, completed, want };
+  }, [books]);
 
   // Sezione "In lettura" vuota: proposta delle prossime 3 letture per priorità
   const emptyReadingCard = (
@@ -989,43 +1007,47 @@ export function Dashboard() {
         {loading ? (
           <LibrarySkeleton />
         ) : viewMode === 'shelf' ? (
-          <BookshelfView
-            books={books}
-            readingBooks={readingBooks}
-            completedBooks={completedBooks}
-            wantBooks={wantBooks}
-            activeTab={activeTab}
-            searchQuery={search}
-            onUpdateBook={handleUpdateBook}
-            onDeleteBook={handleDeleteBook}
-            onEditBook={handleOpenEditBook}
-            onAddBook={() => setShowAddModal(true)}
-            onStartReading={handleStartReading}
-            onSelectTab={handleSelectTab}
-            priorityOrder={priorityOrder}
-            onUpdatePriorityOrder={(newOrder) => {
-              setPriority(newOrder);
-              toast({ message: 'Ordine di lettura aggiornato', type: 'success' });
-            }}
-            bestBooksOrder={bestBooksOrder}
-            onUpdateBestBooksOrder={(newOrder) => {
-              setBestBooksOrder(newOrder);
-              toast({ message: 'Classifica dei migliori libri aggiornata', type: 'success' });
-            }}
-          />
+          <Suspense fallback={<LibrarySkeleton />}>
+            <BookshelfView
+              books={books}
+              readingBooks={readingBooks}
+              completedBooks={completedBooks}
+              wantBooks={wantBooks}
+              activeTab={activeTab}
+              searchQuery={search}
+              onUpdateBook={handleUpdateBook}
+              onDeleteBook={handleDeleteBook}
+              onEditBook={handleOpenEditBook}
+              onAddBook={() => setShowAddModal(true)}
+              onStartReading={handleStartReading}
+              onSelectTab={handleSelectTab}
+              priorityOrder={priorityOrder}
+              onUpdatePriorityOrder={(newOrder) => {
+                setPriority(newOrder);
+                toast({ message: 'Ordine di lettura aggiornato', type: 'success' });
+              }}
+              bestBooksOrder={bestBooksOrder}
+              onUpdateBestBooksOrder={(newOrder) => {
+                setBestBooksOrder(newOrder);
+                toast({ message: 'Classifica dei migliori libri aggiornata', type: 'success' });
+              }}
+            />
+          </Suspense>
         ) : activeTab === 'completed' ? (
           /* VISTA: Libri Letti suddivisi e raggruppati per Anno */
           <div id="section-completed" className="scroll-mt-20">
-            <ReadBooksByYear
-              books={completedBooks}
-              onUpdate={handleUpdateBook}
-              onDelete={handleDeleteBook}
-              onEdit={handleOpenEditBook}
-              onInspect={setInspectingBook}
-              searchQuery={search}
-              goals={goals}
-              sortBy={sortBy}
-            />
+            <Suspense fallback={<LibrarySkeleton />}>
+              <ReadBooksByYear
+                books={completedBooks}
+                onUpdate={handleUpdateBook}
+                onDelete={handleDeleteBook}
+                onEdit={handleOpenEditBook}
+                onInspect={setInspectingBook}
+                searchQuery={search}
+                goals={goals}
+                sortBy={sortBy}
+              />
+            </Suspense>
           </div>
         ) : activeTab === 'reading' ? (
           /* VISTA: Solo libri In Lettura (In Evidenza) */
@@ -1651,19 +1673,21 @@ export function Dashboard() {
 
       {/* Pannello Profilo e Impostazioni */}
       {showProfileModal && (
-        <ProfileSettingsModal
-          books={books}
-          viewMode={viewMode}
-          onViewModeChange={handleViewModeChange}
-          isSyncing={isSyncing}
-          lastSyncedAt={lastSyncedAt}
-          onSyncNow={() => loadBooks(false, { force: true, manual: true })}
-          onOpenBackup={() => setShowBackupModal(true)}
-          onProfileUpdated={(avatar) => {
-            setProfileAvatar(avatar);
-          }}
-          onClose={() => setShowProfileModal(false)}
-        />
+        <Suspense fallback={null}>
+          <ProfileSettingsModal
+            books={books}
+            viewMode={viewMode}
+            onViewModeChange={handleViewModeChange}
+            isSyncing={isSyncing}
+            lastSyncedAt={lastSyncedAt}
+            onSyncNow={() => loadBooks(false, { force: true, manual: true })}
+            onOpenBackup={() => setShowBackupModal(true)}
+            onProfileUpdated={(avatar) => {
+              setProfileAvatar(avatar);
+            }}
+            onClose={() => setShowProfileModal(false)}
+          />
+        </Suspense>
       )}
 
       {/* Modale Backup e Dati */}

@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import {
   DEFAULT_BOOKSHELF_CUSTOMIZATION,
   type BookshelfCustomization,
-} from '@/components/BookshelfCustomizationModal';
+} from '@/lib/bookshelfTypes';
 
 export type ShelfStyle = 'mixed' | 'spines' | 'covers';
 export type BookshelfSyncStatus = 'idle' | 'saving' | 'saved' | 'error';

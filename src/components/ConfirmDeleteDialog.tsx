@@ -78,7 +78,7 @@ export function ConfirmDeleteDialog({
           <>
             <div className="relative mx-auto w-16 aspect-[2/3] rounded-lg overflow-hidden shadow-[0_8px_18px_-4px_rgba(0,0,0,0.5)] bg-stone-800 light:bg-stone-100 border border-stone-700/80 light:border-stone-200 flex items-center justify-center">
               {book.cover_url ? (
-                <CoverImage src={book.cover_url} alt="" thumbWidth={120} className="w-full h-full object-cover" />
+                <CoverImage src={book.cover_url} alt="" priority className="w-full h-full object-cover" />
               ) : (
                 <BookMarked size={20} className="text-stone-400" />
               )}

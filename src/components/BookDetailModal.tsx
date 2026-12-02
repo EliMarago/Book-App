@@ -25,6 +25,7 @@ import {
 import { supabase, type Book } from '@/lib/supabase';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { StarRating } from './StarRating';
+import { CoverImage } from './CoverImage';
 import { BookNotesModal } from './BookNotesModal';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { FinishBookDialog } from './FinishBookDialog';
@@ -577,9 +578,10 @@ export function BookDetailModal({
             <div className="relative z-10 flex items-start gap-3 sm:gap-4">
               <div className="w-16 sm:w-20 md:w-24 aspect-[2/3] rounded-xl bg-stone-800 light:bg-stone-100 border border-stone-700 light:border-stone-300 overflow-hidden shrink-0 shadow-xl relative book-spine-effect">
                 {book.cover_url ? (
-                  <img
+                  <CoverImage
                     src={book.cover_url}
                     alt={book.title}
+                    priority
                     className="w-full h-full object-cover"
                   />
                 ) : (

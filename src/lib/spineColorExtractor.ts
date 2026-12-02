@@ -331,9 +331,24 @@ export function getCachedCoverSpinePalette(coverUrl?: string): ExtractedSpinePal
   return memoryCache.get(coverUrl) ?? null;
 }
 
+// Host notoriamente privi di header Access-Control-Allow-Origin:
+// saltarli subito evita richieste CORS inutili che competono con il caricamento delle copertine visibili.
+function isLikelyCorsBlockedCoverHost(url: string): boolean {
+  return (
+    url.includes('books.google.com') ||
+    url.includes('books.googleusercontent.com') ||
+    url.includes('media-amazon.com') ||
+    url.includes('ssl-images-amazon.com')
+  );
+}
+
 export function isCoverSpineExtractionSkipped(coverUrl?: string): boolean {
   if (!coverUrl) return true;
-  return memoryCache.has(coverUrl) || failedCache.has(coverUrl);
+  return (
+    memoryCache.has(coverUrl) ||
+    failedCache.has(coverUrl) ||
+    isLikelyCorsBlockedCoverHost(coverUrl)
+  );
 }
 
 /**
@@ -349,7 +364,9 @@ export function extractSpinePaletteFromCoverUrl(
 
   const cached = memoryCache.get(coverUrl);
   if (cached) return Promise.resolve(cached);
-  if (failedCache.has(coverUrl)) return Promise.resolve(null);
+  if (failedCache.has(coverUrl) || isLikelyCorsBlockedCoverHost(coverUrl)) {
+    return Promise.resolve(null);
+  }
 
   const existingPromise = pendingPromises.get(coverUrl);
   if (existingPromise) return existingPromise;
@@ -364,7 +381,8 @@ export function extractSpinePaletteFromCoverUrl(
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
 
-    const thumbUrl = optimizeCoverUrl(coverUrl, 120);
+    // Usa lo stesso URL canonico (300px) delle copertine visibili per sfruttare la cache PWA
+    const thumbUrl = optimizeCoverUrl(coverUrl, 300);
 
     const cleanup = () => {
       pendingPromises.delete(coverUrl);
