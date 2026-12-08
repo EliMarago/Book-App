@@ -268,8 +268,8 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
           <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90 overflow-visible">
             <defs>
               <linearGradient id={`rc-ring-m-${gradientId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#f7a21b" />
-                <stop offset="100%" stopColor="#ea580c" />
+                <stop offset="0%" style={{ stopColor: 'var(--accent-ring-start, #f7a21b)' }} />
+                <stop offset="100%" style={{ stopColor: 'var(--accent-ring-end, #ea580c)' }} />
               </linearGradient>
             </defs>
             <circle cx="40" cy="40" r={radius} fill="none" strokeWidth="7" className="stroke-stone-800 light:stroke-stone-200" />
@@ -338,8 +338,8 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                 <svg viewBox="0 0 80 80" className="w-full h-full -rotate-90 overflow-visible">
                   <defs>
                     <linearGradient id={`rc-ring-${gradientId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#f7a21b" />
-                      <stop offset="100%" stopColor="#ea580c" />
+                      <stop offset="0%" style={{ stopColor: 'var(--accent-ring-start, #f7a21b)' }} />
+                      <stop offset="100%" style={{ stopColor: 'var(--accent-ring-end, #ea580c)' }} />
                     </linearGradient>
                   </defs>
                   <circle

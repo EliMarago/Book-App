@@ -83,6 +83,7 @@ const BackupManager = lazy(() =>
 );
 import { useReadingGoals } from '@/hooks/useReadingGoals';
 import { useBookPriority } from '@/hooks/useBookPriority';
+import { useUserPreferences, getStoredUserPreferences } from '@/hooks/useUserPreferences';
 import { orderWantBooks } from '@/lib/bookPriority';
 import { useToast } from './Toast';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
@@ -176,7 +177,8 @@ export function Dashboard() {
   }, [user?.user_metadata]);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [inspectingBook, setInspectingBook] = useState<Book | null>(null);
-  const [activeTab, setActiveTab] = useState<ViewTab>('all');
+  const { preferences, updatePreferences } = useUserPreferences();
+  const [activeTab, setActiveTab] = useState<ViewTab>(() => getStoredUserPreferences().defaultTab);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'shelf'>(() => {
     try {
@@ -781,12 +783,12 @@ export function Dashboard() {
       <header className="sticky top-0 z-40 bg-stone-900 light:bg-[#fcfbfa] border-b border-stone-800 light:border-stone-200/80 transition-colors duration-200 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-amber-500/15 light:bg-amber-500/15 border border-amber-500/30 light:border-amber-500/30 text-amber-400 light:text-amber-600 shrink-0 shadow-xs">
+            <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg accent-badge border shrink-0 shadow-xs">
               <BookOpen size={20} />
             </div>
             <div className="min-w-0">
-              <h1 className="font-serif text-lg font-bold text-stone-100 light:text-stone-900 leading-none tracking-tight select-none antialiased">
-                Bookshelf
+              <h1 className="font-serif text-lg font-bold text-stone-100 light:text-stone-900 leading-none tracking-tight select-none antialiased truncate max-w-[180px] xs:max-w-[240px] sm:max-w-sm">
+                {preferences.libraryName.trim() || 'Bookshelf'}
               </h1>
               <p className="text-xs text-stone-400 light:text-stone-500 mt-1 truncate max-w-[170px] xs:max-w-[240px] sm:max-w-xs font-sans">
                 {user?.email}
@@ -806,7 +808,7 @@ export function Dashboard() {
             >
               <RefreshCw
                 size={14}
-                className={`text-amber-400 light:text-amber-600 ${isSyncing ? 'animate-spin' : ''}`}
+                className={`accent-ink ${isSyncing ? 'animate-spin' : ''}`}
               />
               <span className="hidden sm:inline">
                 {isSyncing ? 'Sincronizzo...' : 'Sincronizza'}
@@ -857,13 +859,13 @@ export function Dashboard() {
             onClick={() => handleSelectTab('all')}
             className={`border rounded-xl sm:rounded-2xl px-1 py-2 sm:p-3 md:p-4 text-center transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:scale-98 ${
               activeTab === 'all'
-                ? 'border-amber-500/70 light:border-amber-500 ring-2 ring-amber-500/25 bg-amber-500/10 light:bg-amber-50/90 shadow-md shadow-amber-500/10'
+                ? 'accent-active-card'
                 : 'bg-stone-850/80 light:bg-white border-stone-800/80 light:border-stone-200/90 hover:bg-stone-800/90 light:hover:bg-stone-50 shadow-xs'
             }`}
           >
             <div className="text-lg sm:text-2xl md:text-3xl font-bold font-serif tabular-nums text-stone-100 light:text-stone-900 flex items-center justify-center gap-1.5">
               <span>{stats.total}</span>
-              <BookOpen size={17} className="text-amber-400 light:text-amber-600 hidden sm:inline opacity-85" />
+              <BookOpen size={17} className="accent-ink hidden sm:inline opacity-85" />
             </div>
             <div className="text-[11px] sm:text-xs md:text-sm text-stone-300 light:text-stone-600 mt-0.5 sm:mt-1 font-semibold tracking-normal truncate">Tutti i libri</div>
           </button>
@@ -1439,7 +1441,7 @@ export function Dashboard() {
                             Archivio per Anno
                           </div>
                           <p className="text-[11px] sm:text-xs text-stone-400 light:text-stone-500 leading-tight mt-0.5">
-                            Libri per anno e statistiche
+                            5 stelle dell'anno, archivio e statistiche
                           </p>
                         </div>
                       </div>
@@ -1678,6 +1680,8 @@ export function Dashboard() {
             books={books}
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
+            preferences={preferences}
+            onUpdatePreferences={updatePreferences}
             isSyncing={isSyncing}
             lastSyncedAt={lastSyncedAt}
             onSyncNow={() => loadBooks(false, { force: true, manual: true })}

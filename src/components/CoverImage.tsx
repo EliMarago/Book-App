@@ -79,7 +79,8 @@ export function CoverImage({
         ref={imgRef}
         decoding={resolvedDecoding}
         loading={resolvedLoading}
-        fetchPriority={resolvedFetchPriority}
+        // React 18 non riconosce la prop camelCase: usiamo l'attributo HTML minuscolo
+        {...(resolvedFetchPriority ? { fetchpriority: resolvedFetchPriority } : {})}
         {...props}
         src={currentSrc}
         onLoad={(e) => {

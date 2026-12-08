@@ -19,6 +19,7 @@ import {
   Check,
   ChevronDown,
   ArrowUpDown,
+  Star,
 } from 'lucide-react';
 import { type Book } from '@/lib/supabase';
 import { matchesBookSearch } from '@/lib/bookSearch';
@@ -39,7 +40,7 @@ import {
 } from '@/lib/spineColorExtractor';
 import {
   BookshelfDecoration,
-  ChristmasShelfLights,
+  ShelfLights,
   getAutoHoliday,
   getBookshelfDecorationCount,
 } from './BookshelfDecorations';
@@ -1447,13 +1448,20 @@ export function BookshelfView({
             ? 'bookshelf-brick-wall rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
             : customization.background === 'boiserie'
               ? 'bookshelf-wall-boiserie rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
-              : customization.background === 'plaster'
-                ? 'bookshelf-wall-plaster rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
-                : 'relative'
+              : customization.background === 'cream-boiserie'
+                ? 'bookshelf-wall-cream-boiserie rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
+                : customization.background === 'botanical'
+                  ? 'bookshelf-wall-botanical rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
+                  : customization.background === 'plaster'
+                    ? 'bookshelf-wall-plaster rounded-3xl p-2 sm:p-5 shadow-2xl transition-colors duration-200 overflow-hidden'
+                    : 'relative'
         }
       >
-        {/* Particelle di neve / bagliori soffusi sullo sfondo della boiserie */}
-        {(showLights || activeHoliday === 'christmas') && customization.background !== 'clean' && (
+        {/* Particelle di neve / bagliori soffusi sullo sfondo delle pareti scure */}
+        {(showLights || activeHoliday === 'christmas') &&
+          customization.background !== 'clean' &&
+          customization.background !== 'cream-boiserie' &&
+          customization.background !== 'botanical' && (
           <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden">
             {BOOKSHELF_SPARKLES.map((sp, idx) => (
               <div
@@ -1553,27 +1561,39 @@ export function BookshelfView({
               return shelfSections.map((section) => {
               const SectionIcon = section.icon;
               const isAlwaysDarkWall = customization.background === 'boiserie';
+              const isAlwaysLightWall =
+                customization.background === 'cream-boiserie' ||
+                customization.background === 'botanical';
               const accentBadge =
                 section.accent === 'emerald'
-                  ? isAlwaysDarkWall
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-                    : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 light:bg-emerald-100 light:text-emerald-900 light:border-emerald-300'
-                  : section.accent === 'sky'
-                    ? isAlwaysDarkWall
-                      ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
-                      : 'bg-sky-500/20 text-sky-300 border-sky-400/40 light:bg-sky-100 light:text-sky-950 light:border-sky-300'
+                  ? isAlwaysLightWall
+                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
                     : isAlwaysDarkWall
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-                      : 'bg-amber-500/20 text-amber-300 border-amber-400/40 light:bg-amber-100 light:text-amber-950 light:border-amber-300';
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40 light:bg-emerald-100 light:text-emerald-900 light:border-emerald-300'
+                  : section.accent === 'sky'
+                    ? isAlwaysLightWall
+                      ? 'bg-sky-100 text-sky-950 border-sky-300'
+                      : isAlwaysDarkWall
+                        ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                        : 'bg-sky-500/20 text-sky-300 border-sky-400/40 light:bg-sky-100 light:text-sky-950 light:border-sky-300'
+                    : isAlwaysLightWall
+                      ? 'bg-amber-100 text-amber-950 border-amber-300'
+                      : isAlwaysDarkWall
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-400/40 light:bg-amber-100 light:text-amber-950 light:border-amber-300';
 
               return (
                 <div key={section.id} id={`shelf-section-${section.id}`} className="relative scroll-mt-4">
-                  {/* Intestazione del ripiano pulita e ad alto contrasto sia in dark che light mode */}
+                  {/* Intestazione del ripiano pulita e ad alto contrasto sia su pareti scure che chiare */}
                   <div
-                    className={`mb-3 sm:mb-4 px-1 sm:px-2 pb-2.5 border-b ${isAlwaysDarkWall
-                      ? 'border-amber-200/10'
-                      : 'border-amber-200/10 light:border-stone-400/40'
-                      }`}
+                    className={`mb-3 sm:mb-4 px-1 sm:px-2 pb-2.5 border-b ${
+                      isAlwaysLightWall
+                        ? 'border-stone-400/45'
+                        : isAlwaysDarkWall
+                          ? 'border-amber-200/10'
+                          : 'border-amber-200/10 light:border-stone-400/40'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
@@ -1589,10 +1609,13 @@ export function BookshelfView({
                             {section.shelfLabel}
                           </span>
                           <h3
-                            className={`font-serif text-xs xs:text-sm sm:text-base md:text-lg font-bold leading-snug line-clamp-2 break-words ${isAlwaysDarkWall
-                              ? 'text-amber-50/95 drop-shadow-xs'
-                              : 'text-stone-100 light:text-stone-950 drop-shadow-xs light:drop-shadow-none'
-                              }`}
+                            className={`font-serif text-xs xs:text-sm sm:text-base md:text-lg font-bold leading-snug line-clamp-2 break-words ${
+                              isAlwaysLightWall
+                                ? 'text-stone-950'
+                                : isAlwaysDarkWall
+                                  ? 'text-amber-50/95 drop-shadow-xs'
+                                  : 'text-stone-100 light:text-stone-950 drop-shadow-xs light:drop-shadow-none'
+                            }`}
                           >
                             {section.title}
                           </h3>
@@ -1600,10 +1623,13 @@ export function BookshelfView({
                       </div>
 
                       <span
-                        className={`text-[11px] sm:text-xs font-sans font-medium px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap ${isAlwaysDarkWall
-                          ? 'bg-black/30 text-amber-100/80 border-amber-200/15'
-                          : 'bg-black/30 text-amber-100/80 border-amber-200/15 light:bg-white/95 light:text-stone-900 light:border-stone-300/90 light:shadow-xs'
-                          }`}
+                        className={`text-[11px] sm:text-xs font-sans font-medium px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap ${
+                          isAlwaysLightWall
+                            ? 'bg-white/95 text-stone-900 border-stone-300/90 shadow-sm'
+                            : isAlwaysDarkWall
+                              ? 'bg-black/30 text-amber-100/80 border-amber-200/15'
+                              : 'bg-black/30 text-amber-100/80 border-amber-200/15 light:bg-white/95 light:text-stone-900 light:border-stone-300/90 light:shadow-xs'
+                        }`}
                       >
                         {section.books.length} <span className="hidden xs:inline">{section.books.length === 1 ? 'volume' : 'volumi'}</span><span className="xs:hidden">vol.</span>
                       </span>
@@ -1735,7 +1761,7 @@ export function BookshelfView({
                           <div className="h-4" />
                           {showLights && (
                             <div className="absolute inset-x-0 top-0 pointer-events-none z-30">
-                              <ChristmasShelfLights />
+                              <ShelfLights lightsStyle={customization.lightsStyle} />
                             </div>
                           )}
                         </div>
@@ -1996,7 +2022,7 @@ export function BookshelfView({
                                   )}
                                   {showLights && (
                                     <div className="absolute inset-x-0 top-0 pointer-events-none z-30">
-                                      <ChristmasShelfLights />
+                                      <ShelfLights lightsStyle={customization.lightsStyle} />
                                     </div>
                                   )}
                                 </div>
@@ -2012,10 +2038,10 @@ export function BookshelfView({
                                       onClick={() => setInspectingBook(book)}
                                       className="text-center px-0.5 w-full max-w-[126px] xs:max-w-[120px] sm:max-w-[144px] mx-auto cursor-pointer group/cap focus-visible:outline-none"
                                     >
-                                      <p className={`font-serif text-[11px] xs:text-xs sm:text-[13px] font-semibold line-clamp-2 leading-tight group-hover/cap:text-amber-400 transition-colors break-words ${isAlwaysDarkWall ? 'text-amber-100' : 'text-stone-200 light:text-stone-900'}`}>
+                                      <p className={`font-serif text-[11px] xs:text-xs sm:text-[13px] font-semibold line-clamp-2 leading-tight group-hover/cap:text-amber-500 transition-colors break-words ${isAlwaysLightWall ? 'text-stone-900' : isAlwaysDarkWall ? 'text-amber-100' : 'text-stone-200 light:text-stone-900'}`}>
                                         {book.title}
                                       </p>
-                                      <p className={`font-sans text-[10.5px] sm:text-[11px] truncate mt-0.5 ${isAlwaysDarkWall ? 'text-amber-200/75' : 'text-stone-400 light:text-stone-600'}`}>
+                                      <p className={`font-sans text-[10.5px] sm:text-[11px] truncate mt-0.5 ${isAlwaysLightWall ? 'text-stone-600' : isAlwaysDarkWall ? 'text-amber-200/75' : 'text-stone-400 light:text-stone-600'}`}>
                                         {book.author}
                                       </p>
                                     </button>
@@ -2353,12 +2379,13 @@ export function BookshelfView({
                                                 <BookmarkRibbon className="right-[14%]" width={9} up={6} down={22} />
                                               )}
                                               <div
-                                                className={`relative w-[112px] xs:w-[120px] sm:w-[128px] h-[176px] xs:h-[188px] sm:h-[200px] rounded-t-[3px] overflow-hidden shadow-[-4px_4px_12px_rgba(0,0,0,0.65),4px_4px_12px_rgba(0,0,0,0.55)] border ${isSelectingFaceOut
-                                                  ? 'border-amber-400 ring-2 ring-amber-400/70'
-                                                  : 'border-white/15'
+                                                className={`relative w-[112px] xs:w-[120px] sm:w-[128px] h-[176px] xs:h-[188px] sm:h-[200px] rounded-t-[3px] overflow-hidden bg-stone-900 shadow-[-4px_4px_12px_rgba(0,0,0,0.62),4px_4px_12px_rgba(0,0,0,0.52)] ${isSelectingFaceOut
+                                                  ? 'ring-2 ring-amber-400'
+                                                  : ''
                                                   }`}
                                               >
-                                                {/* Riflesso rilegatura sui bordi */}
+                                                {/* Sottile chiusura interna scura + riflesso rilegatura sui bordi */}
+                                                <div className="absolute inset-0 rounded-t-[3px] ring-1 ring-inset ring-black/20 z-20 pointer-events-none" />
                                                 <div className="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-black/35 via-white/20 to-transparent z-20 pointer-events-none" />
                                                 <div className="absolute inset-y-0 right-0 w-1.5 bg-gradient-to-l from-black/45 to-transparent z-20 pointer-events-none" />
                                                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.06] to-transparent pointer-events-none z-10" />
@@ -2367,7 +2394,7 @@ export function BookshelfView({
                                                   src={book.cover_url}
                                                   alt={book.title}
                                                   priority={section.id === 'reading' || rIdx === 0}
-                                                  className="w-full h-full object-cover"
+                                                  className="block w-full h-full object-cover"
                                                 />
 
                                                 {/* Barra avanzamento pagine in basso se in lettura */}
@@ -2650,6 +2677,19 @@ export function BookshelfView({
                                                   </span>
                                                 </div>
                                               )}
+                                              {/* Stellina dorata discreta sui libri da 5 stelle */}
+                                              {book.rating === 5 && customization.showFiveStarBadge !== false && (
+                                                <div
+                                                  className="shrink-0 flex items-center justify-center pt-0.5"
+                                                  title="5 stelle"
+                                                  aria-hidden="true"
+                                                >
+                                                  <Star
+                                                    size={9.5}
+                                                    className="fill-amber-300 text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+                                                  />
+                                                </div>
+                                              )}
                                             </div>
 
                                             {/* PIEDE DEL DORSO: Doppia nervatura orizzontale incisa simmetrica */}
@@ -2717,7 +2757,7 @@ export function BookshelfView({
                                   {/* Lucine natalizie montate lungo e sotto il bordo della mensola (come nello screenshot) */}
                                   {showLights && (
                                     <div className="absolute inset-x-0 top-0 pointer-events-none z-30">
-                                      <ChristmasShelfLights />
+                                      <ShelfLights lightsStyle={customization.lightsStyle} />
                                     </div>
                                   )}
                                 </div>

@@ -33,6 +33,11 @@ import {
   READER_AVATARS,
   getStoredProfileAvatar,
 } from '@/lib/profileAvatars';
+import {
+  ACCENT_PALETTES,
+  type StartupTab,
+  type UserPreferences,
+} from '@/hooks/useUserPreferences';
 
 export { READER_AVATARS, getStoredProfileAvatar };
 
@@ -40,6 +45,8 @@ interface ProfileSettingsModalProps {
   books: Book[];
   viewMode: 'grid' | 'shelf';
   onViewModeChange: (mode: 'grid' | 'shelf') => void;
+  preferences: UserPreferences;
+  onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   isSyncing: boolean;
   lastSyncedAt: Date | null;
   onSyncNow: () => void;
@@ -52,6 +59,8 @@ export function ProfileSettingsModal({
   books,
   viewMode,
   onViewModeChange,
+  preferences,
+  onUpdatePreferences,
   isSyncing,
   lastSyncedAt,
   onSyncNow,
@@ -364,6 +373,91 @@ export function ProfileSettingsModal({
                   <Library size={14} />
                   <span>Scaffale 3D</span>
                 </button>
+              </div>
+            </div>
+
+            {/* Colore d'accento (Palette dell'app) */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-stone-200 light:text-stone-800">
+                Colore d'accento
+              </span>
+              <div className="grid grid-cols-5 gap-1.5">
+                {ACCENT_PALETTES.map((pal) => {
+                  const active = preferences.accent === pal.id;
+                  return (
+                    <button
+                      key={pal.id}
+                      type="button"
+                      onClick={() => onUpdatePreferences({ accent: pal.id })}
+                      className={`flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+                        active
+                          ? 'bg-stone-800 light:bg-white border-stone-500 light:border-stone-400 text-stone-100 light:text-stone-950 ring-2 ring-stone-500/35'
+                          : 'bg-stone-900/60 light:bg-white/80 border-stone-800 light:border-stone-200 text-stone-400 light:text-stone-600 hover:border-stone-700'
+                      }`}
+                      title={pal.label}
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full flex items-center justify-center shadow-sm ring-1 ring-black/20"
+                        style={{ backgroundColor: pal.swatch }}
+                      >
+                        {active && <Check size={11} className="text-white drop-shadow" />}
+                      </span>
+                      <span className="truncate max-w-full leading-none">{pal.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Nome personalizzato della libreria */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-library-name"
+                className="block text-xs font-semibold text-stone-200 light:text-stone-800"
+              >
+                Nome della tua libreria
+              </label>
+              <input
+                id="profile-library-name"
+                type="text"
+                maxLength={40}
+                value={preferences.libraryName}
+                onChange={(e) => onUpdatePreferences({ libraryName: e.target.value })}
+                placeholder="Bookshelf (es. La libreria di Elisabetta)"
+                className="w-full px-3 py-2 rounded-xl bg-stone-900 light:bg-white border border-stone-700 light:border-stone-300 text-sm sm:text-xs text-stone-100 light:text-stone-900 placeholder-stone-500 focus:outline-none focus:border-amber-500/60 transition-colors"
+              />
+            </div>
+
+            {/* Scheda iniziale all'avvio */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-stone-200 light:text-stone-800">
+                Scheda iniziale all'apertura
+              </span>
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-stone-900 light:bg-stone-200/70 border border-stone-800 light:border-stone-300/80">
+                {(
+                  [
+                    { id: 'all', label: 'Tutti' },
+                    { id: 'reading', label: 'In lettura' },
+                    { id: 'completed', label: 'Letti' },
+                    { id: 'want', label: 'Da leggere' },
+                  ] as { id: StartupTab; label: string }[]
+                ).map((opt) => {
+                  const active = preferences.defaultTab === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdatePreferences({ defaultTab: opt.id })}
+                      className={`py-1.5 px-1 rounded-lg text-[11px] font-semibold text-center transition-all cursor-pointer truncate ${
+                        active
+                          ? 'btn-amber shadow-sm'
+                          : 'text-stone-400 light:text-stone-600 hover:text-stone-200 light:hover:text-stone-900'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

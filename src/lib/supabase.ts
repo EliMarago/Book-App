@@ -48,6 +48,7 @@ export function clearUserLocalCaches(userId?: string | null) {
       'reading_goals',
       'books_want_priority',
       'books_best_order',
+      'bookshelf_user_prefs_v1',
       'bookshelf_book_details_it_v10',
     ];
     for (const k of sensitiveKeys) {

@@ -1,7 +1,7 @@
 import React from 'react';
-import type { BookshelfHoliday } from '@/lib/bookshelfTypes';
+import type { BookshelfHoliday, LightsStyle } from '@/lib/bookshelfTypes';
 
-export type { BookshelfHoliday };
+export type { BookshelfHoliday, LightsStyle };
 
 export const HOLIDAY_OPTIONS: {
   id: BookshelfHoliday;
@@ -14,6 +14,18 @@ export const HOLIDAY_OPTIONS: {
       label: 'Auto',
       icon: '✨',
       desc: 'Rileva automaticamente la stagione',
+    },
+    {
+      id: 'cozy',
+      label: 'Cozy & Caffè',
+      icon: '☕',
+      desc: 'Tazza fumante, candela, occhiali e gatto',
+    },
+    {
+      id: 'summer',
+      label: 'Estate',
+      icon: '☀️',
+      desc: 'Conchiglie, limonata, palma e faro',
     },
     {
       id: 'none',
@@ -60,10 +72,13 @@ export function getAutoHoliday(date = new Date()): Exclude<BookshelfHoliday, 'au
   if ((month === 3 && day >= 20) || (month === 4 && day <= 22)) {
     return 'easter';
   }
+  if (month >= 6 && month <= 8) {
+    return 'summer';
+  }
   if (month === 9 || month === 10 || month === 11) {
     return 'autumn';
   }
-  return 'none';
+  return 'cozy';
 }
 
 /**
@@ -127,6 +142,64 @@ export function ChristmasShelfLights() {
       ))}
     </div>
   );
+}
+
+/**
+ * LUCINE CALDE DORATE (FAIRY LIGHTS) — Filo sottile in ottone con micro-luci champagne-oro per tutto l'anno
+ */
+export function WarmFairyShelfLights() {
+  const dots = [
+    { x: '6%', y: 11, size: 7 },
+    { x: '15.5%', y: 7, size: 6 },
+    { x: '25.5%', y: 12, size: 7.5 },
+    { x: '35.5%', y: 8, size: 6.5 },
+    { x: '45.5%', y: 12, size: 7 },
+    { x: '55.5%', y: 7.5, size: 6 },
+    { x: '65.5%', y: 12, size: 7.5 },
+    { x: '75.5%', y: 8, size: 6.5 },
+    { x: '85.5%', y: 12, size: 7 },
+    { x: '94.5%', y: 9, size: 6 },
+  ];
+
+  return (
+    <div className="w-full h-7 relative select-none pointer-events-none overflow-visible">
+      <svg
+        className="w-full h-5 overflow-visible"
+        preserveAspectRatio="none"
+        viewBox="0 0 1000 22"
+        fill="none"
+      >
+        <path
+          d="M 0 3 Q 55 15, 110 8 Q 165 16, 255 13 Q 335 4, 455 13 Q 545 4, 655 13 Q 755 5, 855 13 Q 930 15, 1000 4"
+          stroke="rgba(217, 174, 105, 0.52)"
+          strokeWidth="1.2"
+          fill="none"
+        />
+      </svg>
+
+      {dots.map((d, i) => (
+        <div
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            left: d.x,
+            top: `${d.y}px`,
+            width: `${d.size}px`,
+            height: `${d.size}px`,
+            transform: 'translateX(-50%)',
+            background: 'radial-gradient(circle at 40% 35%, #fffef5 0%, #fde68a 52%, #f59e0b 100%)',
+            boxShadow:
+              '0 0 8px 3px rgba(253, 224, 128, 0.8), 0 0 18px 6px rgba(245, 158, 11, 0.34)',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Wrapper unico per scegliere tra lucine natalizie multicolore e fairy lights dorate */
+export function ShelfLights({ lightsStyle = 'multicolor' }: { lightsStyle?: LightsStyle }) {
+  return lightsStyle === 'warm' ? <WarmFairyShelfLights /> : <ChristmasShelfLights />;
 }
 
 /* ============================================================================
@@ -1562,10 +1635,188 @@ function EasterCeramicBunnyProp() {
   );
 }
 
+/* ============================================================================
+   TEMA COZY & CAFFÈ — Oggetti caldi per tutto l'anno
+   ============================================================================ */
+
+function CozyEspressoMugProp() {
+  return (
+    <div className="relative w-[76px] sm:w-[86px] h-[86px] sm:h-[96px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 96 104" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]">
+        <path d="M36 32 Q32 22 38 14" stroke="#f5e6d3" strokeOpacity="0.6" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M48 28 Q53 18 47 10" stroke="#f5e6d3" strokeOpacity="0.55" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M59 33 Q63 24 58 17" stroke="#f5e6d3" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+        <ellipse cx="48" cy="92" rx="34" ry="6" fill="#d6c5b3" />
+        <ellipse cx="48" cy="90.5" rx="28" ry="4" fill="#efe6db" />
+        <path d="M68 54 C82 54 82 76 66 76" stroke="#c8926b" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+        <path d="M24 44 L70 44 L65 86 C64 90 30 90 29 86 Z" fill="#d9a67e" stroke="#8f5d3c" strokeWidth="1.4" />
+        <path d="M26 52 L68 52 L67 60 L27 60 Z" fill="#f6efe6" opacity="0.7" />
+        <ellipse cx="47" cy="44" rx="23" ry="5.5" fill="#7c4727" />
+        <ellipse cx="47" cy="43.5" rx="18" ry="3.5" fill="#e8d4bc" />
+        <path d="M47 45 C44 43 43 41.5 45 41.5 C46 41.5 47 42.3 47 42.3 C47 42.3 48 41.5 49 41.5 C51 41.5 50 43 47 45 Z" fill="#8f5430" />
+      </svg>
+    </div>
+  );
+}
+
+function CozyScentedCandleProp() {
+  return (
+    <div className="relative w-[72px] sm:w-[82px] h-[94px] sm:h-[104px] select-none pointer-events-none flex items-end justify-center">
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0.08) 42%, transparent 72%)',
+        }}
+      />
+      <svg viewBox="0 0 88 110" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]">
+        <path d="M44 12 C49 20 50 28 44 33 C38 28 39 20 44 12 Z" fill="#f59e0b" />
+        <path d="M44 18 C47 23 47 28 44 31 C41 28 41 23 44 18 Z" fill="#fef08a" />
+        <line x1="44" y1="33" x2="44" y2="39" stroke="#292524" strokeWidth="1.8" />
+        <rect x="20" y="39" width="48" height="60" rx="8" fill="#78350f" fillOpacity="0.88" stroke="#b45309" strokeWidth="1.5" />
+        <rect x="24" y="43" width="40" height="10" rx="4" fill="#fef3c7" fillOpacity="0.85" />
+        <rect x="26" y="59" width="36" height="24" rx="3" fill="#faf5ec" stroke="#d6c5b0" strokeWidth="1" />
+        <line x1="33" y1="67" x2="55" y2="67" stroke="#78716c" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="36" y1="74" x2="52" y2="74" stroke="#a8a29e" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M26 47 L26 91" stroke="#fff" strokeOpacity="0.24" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+function CozyReadingGlassesProp() {
+  return (
+    <div className="relative w-[84px] sm:w-[96px] h-[72px] sm:h-[82px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 108 86" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]">
+        <rect x="12" y="56" width="84" height="20" rx="3" fill="#92400e" stroke="#451a03" strokeWidth="1.3" />
+        <rect x="16" y="61" width="76" height="9" rx="1.5" fill="#f5eadc" />
+        <line x1="16" y1="65.5" x2="92" y2="65.5" stroke="#d6c5b3" strokeWidth="1" />
+        <rect x="26" y="43" width="56" height="14" rx="2" fill="#efe4d4" stroke="#c8b39a" strokeWidth="1" />
+        <circle cx="54" cy="50" r="3.5" fill="#b91c1c" />
+        <circle cx="36" cy="34" r="12" fill="#fef9c3" fillOpacity="0.16" stroke="#d4a052" strokeWidth="2.6" />
+        <circle cx="72" cy="34" r="12" fill="#fef9c3" fillOpacity="0.16" stroke="#d4a052" strokeWidth="2.6" />
+        <path d="M48 33 Q54 28 60 33" stroke="#d4a052" strokeWidth="2.4" fill="none" />
+        <path d="M24 31 L14 23" stroke="#d4a052" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M84 31 L94 23" stroke="#d4a052" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+/* ============================================================================
+   TEMA ESTATE (Summer) — Atmosfera estiva e marina
+   ============================================================================ */
+
+function SummerSeashellStarfishProp() {
+  return (
+    <div className="relative w-[84px] sm:w-[96px] h-[76px] sm:h-[86px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 108 90" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.42)]">
+        <path d="M52 78 C24 76 16 54 22 36 C30 22 44 18 52 18 C60 18 74 22 82 36 C88 54 80 76 52 78 Z" fill="#f7e3d4" stroke="#c9937b" strokeWidth="1.6" />
+        <path d="M52 76 L30 30 M52 76 L41 22 M52 76 L52 19 M52 76 L63 22 M52 76 L74 30" stroke="#d8a28c" strokeWidth="1.4" strokeLinecap="round" />
+        <ellipse cx="52" cy="78" rx="14" ry="4" fill="#d8a28c" />
+        <path
+          d="M78 48 L82 59 L94 60 L85 67 L88 79 L78 72 L68 79 L71 67 L62 60 L74 59 Z"
+          fill="#f9735b"
+          stroke="#c2412d"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="78" cy="64" r="2.2" fill="#fed7aa" />
+      </svg>
+    </div>
+  );
+}
+
+function SummerIcedLemonadeProp() {
+  return (
+    <div className="relative w-[74px] sm:w-[84px] h-[94px] sm:h-[106px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 90 112" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.42)]">
+        <path d="M56 44 L68 12" stroke="#f43f5e" strokeWidth="4" strokeLinecap="round" />
+        <path d="M56 44 L68 12" stroke="#fff" strokeWidth="4" strokeDasharray="4 4" strokeLinecap="round" />
+        <circle cx="28" cy="40" r="13" fill="#facc15" stroke="#ca8a04" strokeWidth="1.5" />
+        <circle cx="28" cy="40" r="9.5" fill="#fef08a" />
+        <path d="M24 38 L66 38 L60 100 C59 103 31 103 30 100 Z" fill="#fef9c3" fillOpacity="0.82" stroke="#e2e8f0" strokeWidth="1.6" />
+        <path d="M26 50 L64 50 L59 98 C58 100 32 100 31 98 Z" fill="#fde047" fillOpacity="0.82" />
+        <rect x="33" y="55" width="12" height="12" rx="2.5" fill="#fff" fillOpacity="0.65" transform="rotate(-10 39 61)" />
+        <rect x="46" y="62" width="11" height="11" rx="2.5" fill="#fff" fillOpacity="0.55" transform="rotate(14 51 67)" />
+        <path d="M44 46 C49 38 58 38 56 46 C53 50 47 50 44 46 Z" fill="#22c55e" />
+      </svg>
+    </div>
+  );
+}
+
+function SummerStrawHatProp() {
+  return (
+    <div className="relative w-[88px] sm:w-[98px] h-[72px] sm:h-[82px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 112 86" className="w-full h-full overflow-visible drop-shadow-[0_8px_10px_rgba(0,0,0,0.42)]">
+        <ellipse cx="56" cy="68" rx="46" ry="12" fill="#e9c88b" stroke="#b68a46" strokeWidth="1.5" />
+        <path d="M28 65 C30 34 38 28 56 28 C74 28 82 34 84 65 Z" fill="#f2d7a0" stroke="#b68a46" strokeWidth="1.4" />
+        <path d="M29 56 Q56 63 83 56 L84 64 Q56 71 28 64 Z" fill="#c2593f" />
+        <rect x="26" y="65" width="18" height="11" rx="5" fill="#1c1917" stroke="#f59e0b" strokeWidth="1.6" />
+        <rect x="49" y="65" width="18" height="11" rx="5" fill="#1c1917" stroke="#f59e0b" strokeWidth="1.6" />
+        <line x1="44" y1="69" x2="49" y2="69" stroke="#f59e0b" strokeWidth="1.6" />
+      </svg>
+    </div>
+  );
+}
+
+function SummerPalmPlantProp() {
+  return (
+    <div className="relative w-[82px] sm:w-[92px] h-[104px] sm:h-[116px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 104 128" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]">
+        <path d="M52 76 C44 48 28 32 10 26 C26 36 38 52 46 76 Z" fill="#15803d" />
+        <path d="M52 76 C50 44 42 22 34 10 C46 24 54 44 54 76 Z" fill="#22c55e" />
+        <path d="M52 76 C60 44 74 26 94 22 C78 34 64 52 56 76 Z" fill="#16a34a" />
+        <path d="M52 76 C66 56 80 50 96 52 C80 58 66 66 56 78 Z" fill="#15803d" />
+        <path d="M50 76 C34 58 20 52 8 54 C24 60 36 68 46 78 Z" fill="#16a34a" />
+        <path d="M30 76 L74 76 L67 118 C66 121 38 121 37 118 Z" fill="#c86d4b" stroke="#8c4228" strokeWidth="1.5" />
+        <rect x="26" y="72" width="52" height="8" rx="3" fill="#d97c59" stroke="#8c4228" strokeWidth="1.4" />
+        <line x1="33" y1="95" x2="71" y2="95" stroke="#faf5ef" strokeOpacity="0.7" strokeWidth="2.5" />
+        <line x1="35" y1="103" x2="69" y2="103" stroke="#faf5ef" strokeOpacity="0.7" strokeWidth="2.5" />
+      </svg>
+    </div>
+  );
+}
+
+function SummerCoastalLighthouseProp() {
+  return (
+    <div className="relative w-[74px] sm:w-[84px] h-[102px] sm:h-[114px] select-none pointer-events-none flex items-end justify-center">
+      <svg viewBox="0 0 92 124" className="w-full h-full overflow-visible drop-shadow-[0_8px_12px_rgba(0,0,0,0.45)]">
+        <ellipse cx="46" cy="114" rx="30" ry="7" fill="#78716c" />
+        <path d="M34 38 L58 38 L64 112 L28 112 Z" fill="#fafaf9" stroke="#a8a29e" strokeWidth="1.3" />
+        <path d="M32.5 54 L59.5 54 L61 70 L31 70 Z" fill="#2563eb" />
+        <path d="M29.8 86 L62.2 86 L63.5 100 L28.5 100 Z" fill="#2563eb" />
+        <rect x="34" y="24" width="24" height="14" rx="2" fill="#fef08a" stroke="#1e3a8a" strokeWidth="1.6" />
+        <path d="M30 24 L46 11 L62 24 Z" fill="#1d4ed8" stroke="#1e3a8a" strokeWidth="1.3" />
+        <rect x="30" y="36" width="32" height="4" rx="1.5" fill="#1e3a8a" />
+        <path d="M41 112 L41 101 C41 98 51 98 51 101 L51 112 Z" fill="#1e3a8a" />
+      </svg>
+    </div>
+  );
+}
+
 function getHolidayDecorationPool(
   effectiveHoliday: Exclude<BookshelfHoliday, 'auto'>
 ): Array<() => React.ReactElement> {
   switch (effectiveHoliday) {
+    case 'cozy':
+      return [
+        CozyEspressoMugProp,
+        CozyScentedCandleProp,
+        CozyReadingGlassesProp,
+        SleepingTabbyCatProp,
+        AutumnTeacupProp,
+        BankerDeskLampProp,
+      ];
+    case 'summer':
+      return [
+        SummerSeashellStarfishProp,
+        SummerIcedLemonadeProp,
+        SummerStrawHatProp,
+        SummerPalmPlantProp,
+        SummerCoastalLighthouseProp,
+        MonsteraPlantProp,
+      ];
     case 'christmas':
       return [
         ChristmasTreeProp,

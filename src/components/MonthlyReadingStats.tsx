@@ -123,15 +123,15 @@ export function MonthlyReadingStats({
   return (
     <div className="bg-stone-850/60 light:bg-white border border-stone-800 light:border-stone-200/90 rounded-2xl p-3 sm:p-4 shadow-xs transition-all space-y-2.5">
       {/* Barra Compatta: Conteggio del Mese + Tasto Menu Nascosto / Scorrevole */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="w-8 h-8 rounded-lg bg-emerald-500/15 light:bg-emerald-100 border border-emerald-500/30 light:border-emerald-300 flex items-center justify-center text-emerald-400 light:text-emerald-700 shrink-0">
             <BookCheck size={16} />
           </div>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs sm:text-sm font-semibold text-stone-100 light:text-stone-900">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs sm:text-sm font-semibold text-stone-100 light:text-stone-900 truncate">
                 {isSelectedActive ? (
                   <>
                     Filtro:{' '}
@@ -141,7 +141,8 @@ export function MonthlyReadingStats({
                   </>
                 ) : (
                   <>
-                    Questo Mese ({MONTH_NAMES[currentRealMonth].full}):{' '}
+                    <span className="hidden xs:inline">Questo Mese ({MONTH_NAMES[currentRealMonth].full}):</span>
+                    <span className="xs:hidden">{MONTH_NAMES[currentRealMonth].full}:</span>{' '}
                     <span className="text-emerald-400 light:text-emerald-700 font-bold">
                       {currentMonthData.books.length}{' '}
                       {currentMonthData.books.length === 1 ? 'libro letto' : 'libri letti'}
@@ -175,11 +176,12 @@ export function MonthlyReadingStats({
             <button
               type="button"
               onClick={() => onSelectMonth(null)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-300 light:text-stone-700 bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 border border-stone-700 light:border-stone-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-300 light:text-stone-700 bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 border border-stone-700 light:border-stone-300 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg transition-colors cursor-pointer active:scale-95"
               title="Mostra tutti i mesi"
+              aria-label="Mostra tutti i mesi"
             >
               <X size={12} />
-              <span>Tutti i mesi</span>
+              <span className="hidden sm:inline">Tutti i mesi</span>
             </button>
           )}
 
@@ -187,14 +189,16 @@ export function MonthlyReadingStats({
           <button
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer active:scale-95 shadow-xs ${
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl border transition-all cursor-pointer active:scale-95 shadow-xs whitespace-nowrap ${
               isMenuOpen
                 ? 'bg-amber-500 text-stone-950 border-amber-400 shadow-amber-500/20'
                 : 'bg-stone-800 light:bg-stone-100 text-stone-300 light:text-stone-700 border-stone-700 light:border-stone-300 hover:text-stone-100 light:hover:text-stone-950'
             }`}
+            aria-label={isMenuOpen ? 'Nascondi mesi' : 'Filtra per mese'}
           >
             <Calendar size={13} />
-            <span>{isMenuOpen ? 'Nascondi mesi' : 'Filtra per mese'}</span>
+            <span className="hidden sm:inline">{isMenuOpen ? 'Nascondi mesi' : 'Filtra per mese'}</span>
+            <span className="sm:hidden">Mese</span>
             {isMenuOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>

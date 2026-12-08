@@ -13,6 +13,7 @@ import {
 import type { Book } from '@/lib/supabase';
 import type { ReadingGoals } from '@/hooks/useReadingGoals';
 import { BookCard } from './BookCard';
+import { FiveStarYearShowcase } from './FiveStarYearShowcase';
 import { MonthlyReadingStats } from './MonthlyReadingStats';
 import { sortBooks, type SortKey } from '@/lib/sortBooks';
 import { matchesBookSearch } from '@/lib/bookSearch';
@@ -232,6 +233,13 @@ export function ReadBooksByYear({
         </div>
       </div>
 
+      {/* Vetrina dedicata: I 5 Stelle dell'Anno (segue il filtro anno principale) */}
+      <FiveStarYearShowcase
+        books={filteredBooks}
+        selectedYear={selectedYear}
+        onInspect={onInspect}
+      />
+
       {/* Sezione Conteggio Libri Letti in un Mese (Prospetto Mensile 12 Mesi) */}
       <MonthlyReadingStats
         books={filteredBooks}
@@ -350,15 +358,15 @@ export function ReadBooksByYear({
                   {yearBooks.length === 0 ? (
                     <div className="py-8 px-4 text-center bg-stone-900/30 light:bg-stone-50/50 rounded-xl border border-dashed border-stone-800 light:border-stone-200">
                       <p className="text-xs sm:text-sm text-stone-400 light:text-stone-600">
-                        Nessun libro completato nel mese selezionato per l'{year === 'Senza data' ? 'archivio senza data' : `anno ${year}`}.
+                        Nessun libro completato nel mese selezionato per {year === 'Senza data' ? "l'archivio senza data" : `l'anno ${year}`}.
                       </p>
                       {selectedMonth !== null && (
                         <button
                           type="button"
                           onClick={() => setSelectedMonth(null)}
-                          className="mt-2 text-xs font-semibold text-amber-400 light:text-amber-600 hover:underline cursor-pointer"
+                          className="mt-2 text-xs font-semibold text-amber-400 light:text-amber-700 hover:underline cursor-pointer"
                         >
-                          Mostra tutti i libri dell'anno
+                          Mostra tutti i mesi
                         </button>
                       )}
                     </div>

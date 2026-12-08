@@ -1,16 +1,17 @@
 import React, { useEffect } from 'react';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
-import { X, RotateCcw, Check, Palette, Sparkles, Eye, SunMedium } from 'lucide-react';
+import { X, RotateCcw, Check, Palette, Sparkles, Eye, SunMedium, Star } from 'lucide-react';
 import {
   HOLIDAY_OPTIONS,
   BookshelfDecoration,
-  ChristmasShelfLights,
+  ShelfLights,
   getAutoHoliday,
 } from './BookshelfDecorations';
 import {
   DEFAULT_BOOKSHELF_CUSTOMIZATION,
   type BookshelfCustomization,
   type LightsSetting,
+  type LightsStyle,
   type ShelfWallBackground,
   type ShelfWoodType,
 } from '@/lib/bookshelfTypes';
@@ -19,6 +20,7 @@ export {
   DEFAULT_BOOKSHELF_CUSTOMIZATION,
   type BookshelfCustomization,
   type LightsSetting,
+  type LightsStyle,
   type ShelfWallBackground,
   type ShelfWoodType,
 };
@@ -76,9 +78,21 @@ const BACKGROUND_OPTIONS: {
   },
   {
     id: 'boiserie',
-    label: 'Boiserie a Doghe',
+    label: 'Boiserie Scura',
     desc: 'Pannelli di legno scuro da biblioteca signorile',
     previewClass: 'bookshelf-wall-boiserie border border-amber-950/60',
+  },
+  {
+    id: 'cream-boiserie',
+    label: 'Boiserie Crema',
+    desc: 'Pannelli avorio luminosi in stile parigino',
+    previewClass: 'bookshelf-wall-cream-boiserie border border-stone-300',
+  },
+  {
+    id: 'botanical',
+    label: 'Carta Botanica',
+    desc: 'Foglie salvia tenui su fondo chiaro',
+    previewClass: 'bookshelf-wall-botanical border border-stone-300',
   },
   {
     id: 'plaster',
@@ -125,9 +139,13 @@ export function BookshelfCustomizationModal({
       ? 'bookshelf-brick-wall'
       : customization.background === 'boiserie'
         ? 'bookshelf-wall-boiserie'
-        : customization.background === 'plaster'
-          ? 'bookshelf-wall-plaster'
-          : 'bg-stone-950/40 light:bg-stone-100/60 border border-stone-800/80 light:border-stone-200/80';
+        : customization.background === 'cream-boiserie'
+          ? 'bookshelf-wall-cream-boiserie'
+          : customization.background === 'botanical'
+            ? 'bookshelf-wall-botanical'
+            : customization.background === 'plaster'
+              ? 'bookshelf-wall-plaster'
+              : 'bg-stone-950/40 light:bg-stone-100/60 border border-stone-800/80 light:border-stone-200/80';
 
   const effectiveHoliday =
     customization.holiday === 'auto' ? getAutoHoliday() : customization.holiday;
@@ -261,7 +279,7 @@ export function BookshelfCustomizationModal({
                   </span>
                   {showPreviewLights ? (
                     <div className="absolute inset-x-0 top-0 pointer-events-none z-20">
-                      <ChristmasShelfLights />
+                      <ShelfLights lightsStyle={customization.lightsStyle} />
                     </div>
                   ) : null}
                 </div>
@@ -450,25 +468,57 @@ export function BookshelfCustomizationModal({
                 </button>
               </div>
 
-              {/* Selettore Lucine Fairy Lights */}
-              <div className="p-3 rounded-xl bg-stone-850/60 light:bg-stone-100 border border-stone-800 light:border-stone-200">
-                <div className="flex items-center justify-between mb-2">
+              {/* Toggle Stellina dorata sui libri da 5 stelle */}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-stone-850/60 light:bg-stone-100 border border-stone-800 light:border-stone-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-amber-500/15 light:bg-amber-100 border border-amber-500/30 light:border-amber-300 flex items-center justify-center text-amber-400 light:text-amber-700">
+                    <Star size={14} className="fill-current" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-stone-200 light:text-stone-900">
+                      Stellina sui 5 Stelle
+                    </div>
+                    <div className="text-[11px] text-stone-400 light:text-stone-500">
+                      Piccola stella dorata incisa sul dorso dei tuoi libri da 5 stelle
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => update('showFiveStarBadge', !customization.showFiveStarBadge)}
+                  className={`w-11 h-6 rounded-full transition-colors cursor-pointer relative ${
+                    customization.showFiveStarBadge
+                      ? 'bg-amber-500'
+                      : 'bg-stone-700 light:bg-stone-300'
+                  }`}
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-white transition-transform ${
+                      customization.showFiveStarBadge ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Selettore Lucine LED & Fairy Lights */}
+              <div className="p-3 rounded-xl bg-stone-850/60 light:bg-stone-100 border border-stone-800 light:border-stone-200 space-y-2.5">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-amber-500/15 light:bg-amber-100 border border-amber-500/30 light:border-amber-300 flex items-center justify-center text-amber-400 light:text-amber-700">
                       <SunMedium size={14} />
                     </div>
                     <div>
                       <div className="text-xs font-bold text-stone-200 light:text-stone-900">
-                        Lucine LED Natalizie
+                        Lucine sulla Mensola
                       </div>
                       <div className="text-[11px] text-stone-400 light:text-stone-500">
-                        Ghirlanda di micro-led sopra i libri
+                        Ghirlanda luminosa appesa sotto il legno
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 pt-1">
+                <div className="grid grid-cols-3 gap-1.5">
                   {(
                     [
                       { id: 'auto', label: 'Solo a Natale' },
@@ -493,6 +543,38 @@ export function BookshelfCustomizationModal({
                     );
                   })}
                 </div>
+
+                {customization.lights !== 'off' && (
+                  <div className="pt-2 border-t border-stone-800/80 light:border-stone-200/80">
+                    <div className="text-[11px] font-semibold text-stone-400 light:text-stone-600 mb-1.5">
+                      Stile lucine
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(
+                        [
+                          { id: 'warm', label: '✨ Fairy Lights Oro' },
+                          { id: 'multicolor', label: '🎄 Multicolore' },
+                        ] as const
+                      ).map((styleOpt) => {
+                        const active = (customization.lightsStyle || 'multicolor') === styleOpt.id;
+                        return (
+                          <button
+                            key={styleOpt.id}
+                            type="button"
+                            onClick={() => update('lightsStyle', styleOpt.id)}
+                            className={`py-1.5 px-2 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer border ${
+                              active
+                                ? 'bg-amber-500 text-stone-950 border-amber-400 shadow-xs'
+                                : 'bg-stone-900/60 light:bg-stone-200/70 text-stone-300 light:text-stone-700 border-stone-750 light:border-stone-300 hover:text-white'
+                            }`}
+                          >
+                            {styleOpt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

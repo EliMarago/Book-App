@@ -46,6 +46,13 @@
           if (metaTheme) metaTheme.setAttribute('content', '#1c1917');
           if (metaStatus) metaStatus.setAttribute('content', 'black-translucent');
         }
+        var rawPrefs = localStorage.getItem('bookshelf_user_prefs_v1');
+        if (rawPrefs) {
+          var parsedPrefs = JSON.parse(rawPrefs);
+          if (parsedPrefs && parsedPrefs.accent) {
+            document.documentElement.setAttribute('data-accent', parsedPrefs.accent);
+          }
+        }
       } catch (e) { }
     })();
   </script>
