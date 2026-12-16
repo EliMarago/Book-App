@@ -370,7 +370,7 @@ function BookCardComponent({
   );
 
   const renderProgressWidget = () => (
-    <div className="pt-3 border-t border-stone-800/75 light:border-stone-200/80 transition-all">
+    <div className="p-3 rounded-xl bg-stone-950/60 light:bg-amber-50/90 border border-amber-500/30 light:border-amber-300/90 transition-all">
       {editingProgress ? (
         <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-1.5 flex-nowrap min-w-0">
@@ -451,19 +451,19 @@ function BookCardComponent({
                       : 'Imposta pagina letta'}
                 </span>
               </span>
-              <span className="text-stone-300 light:text-stone-600 text-xs group-hover/progress:text-amber-300 light:group-hover/progress:text-amber-700 transition-colors font-semibold shrink-0 inline-flex items-center gap-1 tabular-nums">
+              <span className="text-amber-300 light:text-amber-800 text-xs font-bold shrink-0 inline-flex items-center gap-1 tabular-nums">
                 <span>
                   {book.pages && book.pages > 0
                     ? `${Math.min(100, Math.round(((book.read_pages || 0) / book.pages) * 100))}%`
                     : 'Modifica'}
                 </span>
-                <Pencil size={11} className="opacity-70 group-hover/progress:opacity-100" />
+                <Pencil size={11} className="opacity-75 group-hover/progress:opacity-100" />
               </span>
             </div>
             {book.pages && book.pages > 0 && (
-              <div className="w-full bg-stone-950/70 light:bg-stone-200/90 h-1.5 rounded-full mb-2.5 overflow-hidden">
+              <div className="w-full bg-stone-800 light:bg-amber-200/75 h-2.5 rounded-full mb-3 ring-1 ring-inset ring-white/10 light:ring-amber-900/10 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500 h-full rounded-full transition-all duration-300"
+                  className={`bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 h-full rounded-full transition-all duration-300 ${(book.read_pages || 0) > 0 ? 'shadow-[0_0_10px_1px_rgba(249,115,22,0.55)]' : ''}`}
                   style={{
                     width: `${Math.min(100, Math.max(0, ((book.read_pages || 0) / book.pages) * 100))}%`,
                   }}
@@ -472,7 +472,7 @@ function BookCardComponent({
             )}
           </div>
 
-          {/* Avanzamento rapido (+10 / +25 / +50) + tasto Finito su una sola riga pulita */}
+          {/* Avanzamento rapido (+10 / +25 / +50) + tasto Finito su una sola riga ben visibile */}
           <div className="flex items-center gap-1.5 flex-wrap">
             {[10, 25, 50].map((n) => (
               <button
@@ -486,7 +486,7 @@ function BookCardComponent({
                   savingProgress ||
                   Boolean(book.pages && book.pages > 0 && (book.read_pages || 0) >= book.pages)
                 }
-                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-800/80 light:bg-stone-100 text-stone-200 light:text-stone-800 hover:bg-stone-750 light:hover:bg-stone-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 tabular-nums"
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 light:bg-white border border-amber-500/35 light:border-amber-300 text-amber-200 light:text-amber-900 hover:bg-amber-500/25 light:hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 tabular-nums"
                 title={`Aggiungi ${n} pagine lette`}
               >
                 +{n}
@@ -500,7 +500,7 @@ function BookCardComponent({
                 e.stopPropagation();
                 setShowFinishDialog(true);
               }}
-              className="ml-auto flex items-center gap-1 text-xs font-semibold text-emerald-300 light:text-emerald-800 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 px-3 py-1 rounded-lg transition-all cursor-pointer active:scale-95 shrink-0"
+              className="ml-auto flex items-center gap-1 text-xs font-semibold text-emerald-300 light:text-emerald-800 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 border border-emerald-500/35 light:border-emerald-300 px-3 py-1 rounded-lg transition-all cursor-pointer active:scale-95 shrink-0"
               title="Ho finito di leggere tutto il libro! Segna come Completato"
             >
               <CheckCircle2 size={13} className="text-emerald-400 light:text-emerald-600 shrink-0" />
