@@ -54,14 +54,15 @@ function MetricCard({
 }) {
   return (
     <div
-      className={`min-w-0 rounded-xl border border-stone-700/50 light:border-orange-200/80 bg-black/25 light:bg-white/95 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ${compact ? 'px-2 py-1.5' : 'px-3 py-1.5'
-        }`}
+      className={`min-w-0 ${compact ? 'px-2 py-1 text-center flex flex-col items-center' : 'py-1.5 first:pt-0 last:pb-0'}`}
     >
-      <div className="flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-wider text-stone-400 light:text-stone-500 whitespace-nowrap">
-        <span className="shrink-0">{icon}</span>
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400 light:text-stone-500 whitespace-nowrap">
+        <span className="shrink-0 opacity-80">{icon}</span>
         <span className="truncate">{label}</span>
       </div>
-      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1 gap-y-0 min-w-0">{children}</div>
+      <div className={`mt-0.5 flex flex-wrap items-baseline gap-x-1 gap-y-0 min-w-0 ${compact ? 'justify-center' : ''}`}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -245,11 +246,17 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
   return (
     <section
       aria-labelledby="reading-challenge-title"
-      className="relative overflow-hidden mb-3.5 sm:mb-4 rounded-2xl border border-orange-500/30 light:border-orange-300/80 bg-gradient-to-br from-orange-950/50 via-stone-900 to-stone-900 light:from-orange-50 light:via-white light:to-amber-50/60 shadow-lg shadow-orange-950/30 light:shadow-orange-200/40 transition-colors"
+      className="relative overflow-hidden mb-3.5 sm:mb-4 rounded-2xl border border-stone-800/90 light:border-stone-200/90 bg-stone-850/90 light:bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] light:shadow-[0_6px_22px_-12px_rgba(60,40,20,0.12)] transition-colors"
     >
-      {/* Bagliori caldi d'atmosfera */}
-      <div className="pointer-events-none absolute -top-12 -right-12 w-52 h-52 rounded-full bg-orange-400/15 light:bg-orange-300/35 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-14 -left-12 w-52 h-52 rounded-full bg-amber-500/10 light:bg-amber-200/40 blur-2xl" />
+      {/* Sottile luce calda laterale senza macchie sfocate pesanti */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-60 light:opacity-50"
+        style={{
+          background:
+            'radial-gradient(ellipse 46% 85% at 6% 0%, var(--accent-soft-bg, rgba(245, 158, 11, 0.14)) 0%, transparent 72%)',
+        }}
+      />
 
       {/* RIGA COMPATTA SOLO MOBILE (< md): clicca per aprire/chiudere verso il basso */}
       <button
@@ -368,7 +375,7 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                   <span className="font-sans text-lg font-bold tracking-tight tabular-nums text-stone-100 light:text-stone-900 leading-none">
                     {goal > 0 ? `${percent}%` : '0%'}
                   </span>
-                  <span className="text-[7.5px] font-bold text-stone-400 light:text-stone-500 uppercase tracking-[0.08em] mt-1 leading-none">
+                  <span className="text-[9.5px] font-semibold text-stone-400 light:text-stone-500 uppercase tracking-[0.06em] mt-1 leading-none">
                     {completed ? 'FATTO' : goal > 0 ? 'IN CORSO' : 'IMPOSTA'}
                   </span>
                 </div>
@@ -427,7 +434,7 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                   <>
                     {/* Riga conteggio */}
                     <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-                      <span className="font-serif text-2xl sm:text-[26px] font-extrabold text-orange-400 light:text-orange-600 leading-none tabular-nums">
+                      <span className="font-serif text-2xl sm:text-[28px] font-extrabold accent-ink leading-none tabular-nums">
                         {read}
                       </span>
                       <span className="text-xs sm:text-[13px] text-stone-400 light:text-stone-500 font-medium">
@@ -436,7 +443,7 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                       <button
                         id="challenge-goal-edit"
                         onClick={startEditing}
-                        className="relative before:absolute before:-inset-2.5 p-0.5 rounded text-stone-400 hover:text-orange-400 light:hover:text-orange-600 transition-colors cursor-pointer self-center"
+                        className="relative before:absolute before:-inset-2.5 p-0.5 rounded text-stone-400 hover:text-stone-200 light:hover:text-stone-900 transition-colors cursor-pointer self-center"
                         aria-label="Modifica obiettivo"
                         title="Modifica traguardo libri"
                       >
@@ -444,7 +451,7 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                       </button>
 
                       {completed ? (
-                        <span className="inline-flex items-center gap-1 text-xs sm:text-[13px] text-orange-400 light:text-orange-600 font-semibold ml-0.5">
+                        <span className="inline-flex items-center gap-1 text-xs sm:text-[13px] accent-ink font-semibold ml-0.5">
                           <PartyPopper size={13} className="shrink-0" />
                           <span>
                             Obiettivo raggiunto{reachedDateLabel ? ` il ${reachedDateLabel}` : ''}
@@ -496,8 +503,8 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                 )}
               </div>
 
-              {/* DESTRA SU DESKTOP: 3 card impilate (RIMASTI / RAGGIUNTO IL o RITMO / MEDIA) */}
-              <div className="hidden md:flex flex-col gap-1.5 w-[165px] shrink-0">
+              {/* DESTRA SU DESKTOP: colonna editoriale leggera separata da una linea sottile (senza riquadri annidati) */}
+              <div className="hidden md:flex flex-col divide-y divide-stone-800/80 light:divide-stone-200/80 border-l border-stone-800/80 light:border-stone-200/80 pl-5 w-[176px] shrink-0">
                 <MetricCard icon={<Calendar size={10} />} label="Rimasti">
                   <span className="text-sm font-bold font-serif text-stone-100 light:text-stone-900 tabular-nums">
                     {daysLeft}
@@ -517,8 +524,8 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
                 </MetricCard>
               </div>
 
-              {/* MOBILE (< md): 3 card affiancate */}
-              <div className="grid grid-cols-3 gap-2 md:hidden">
+              {/* MOBILE (< md): striscia pulita divisa da filetti verticali (niente mini-scatole) */}
+              <div className="grid grid-cols-3 divide-x divide-stone-800/80 light:divide-stone-200/80 rounded-xl bg-stone-900/50 light:bg-stone-50/90 py-1.5 md:hidden">
                 <MetricCard icon={<Calendar size={10} />} label="Rimasti" compact>
                   <span className="text-xs font-bold font-serif text-stone-100 light:text-stone-900 tabular-nums">
                     {daysLeft}
@@ -542,9 +549,9 @@ export function ReadingChallenge({ books, goals, onSetGoal }: ReadingChallengePr
               </div>
             </div>
 
-            {/* FOOTER IDENTICO ALLO SCREENSHOT */}
+            {/* FOOTER PULITO */}
             {goal > 0 && (
-              <div className="mt-3 pt-2.5 border-t border-orange-300/20 light:border-orange-300/50 flex items-center justify-between gap-3">
+              <div className="mt-3 pt-2.5 border-t border-stone-800/80 light:border-stone-200/80 flex items-center justify-between gap-3">
                 <p className="text-[11px] sm:text-xs text-stone-400 light:text-stone-600 font-medium leading-snug">
                   {completed
                     ? "Hai già superato l'obiettivo di quest'anno. Vuoi alzare l'asticella?"

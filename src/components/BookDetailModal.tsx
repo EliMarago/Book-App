@@ -21,11 +21,15 @@ import {
   Check,
   Clock,
   Heart,
+  Ban,
+  RotateCw,
+  Plus,
 } from 'lucide-react';
 import { supabase, type Book } from '@/lib/supabase';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { StarRating } from './StarRating';
 import { CoverImage } from './CoverImage';
+import { optimizeCoverUrl } from '@/lib/coverUrl';
 import { BookNotesModal } from './BookNotesModal';
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { FinishBookDialog } from './FinishBookDialog';
@@ -39,6 +43,8 @@ import {
   syncBookTagsToSupabase,
   syncBookCharactersToSupabase,
   syncBookStartedReadingToSupabase,
+  syncBookRereadsToSupabase,
+  syncBookDnfReasonToSupabase,
   removeBookStartedReadingDate,
   formatReadingDuration,
   formatReadingStartDate,
@@ -99,6 +105,9 @@ export function BookDetailModal({
   const [editingRating, setEditingRating] = useState(false);
   const [editingCharacters, setEditingCharacters] = useState(false);
   const [charactersInput, setCharactersInput] = useState(initialBook.characters || '');
+  const [dnfReasonInput, setDnfReasonInput] = useState(initialBook.dnf_reason || '');
+  const [addingReread, setAddingReread] = useState(false);
+  const [rereadDateInput, setRereadDateInput] = useState(() => new Date().toISOString().split('T')[0]);
   const touchStartYRef = useRef<number | null>(null);
 
   // Stato per la modifica manuale delle pagine lette
@@ -524,6 +533,36 @@ export function BookDetailModal({
     onUpdateBook(updated);
   };
 
+  const handleSaveDnfReason = async () => {
+    const cleaned = dnfReasonInput.trim() || null;
+    const updated: Book = { ...book, dnf_reason: cleaned };
+    setBook(updated);
+    onUpdateBook(updated);
+    await syncBookDnfReasonToSupabase(book.id, cleaned);
+    toast({ message: cleaned ? 'Nota salvata' : 'Nota rimossa', type: 'success' });
+  };
+
+  const handleAddReread = async (dateStr?: string) => {
+    const iso = dateStr ? new Date(dateStr + 'T12:00:00').toISOString() : new Date().toISOString();
+    const nextRereads = [...(book.rereads || []), iso].sort(
+      (a, b) => new Date(b).getTime() - new Date(a).getTime()
+    );
+    const updated: Book = { ...book, rereads: nextRereads };
+    setBook(updated);
+    onUpdateBook(updated);
+    setAddingReread(false);
+    await syncBookRereadsToSupabase(book.id, nextRereads);
+    toast({ message: `Rilettura #${nextRereads.length + 1} registrata! 🔁`, type: 'success' });
+  };
+
+  const handleRemoveReread = async (indexToRemove: number) => {
+    const nextRereads = (book.rereads || []).filter((_, i) => i !== indexToRemove);
+    const updated: Book = { ...book, rereads: nextRereads };
+    setBook(updated);
+    onUpdateBook(updated);
+    await syncBookRereadsToSupabase(book.id, nextRereads);
+  };
+
   if (typeof document === 'undefined') return null;
 
   return createPortal(
@@ -565,18 +604,30 @@ export function BookDetailModal({
           className="bg-stone-900 light:bg-white rounded-t-3xl sm:rounded-3xl border-t sm:border border-stone-800 light:border-stone-200 max-w-xl w-full h-[94dvh] sm:h-auto sm:max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden modal-sheet overscroll-contain"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header Editoriale Compatto della Scheda Libro (con supporto swipe-down da mobile) */}
+          {/* Header Editoriale effetto Apple Books: atmosfera cromatica presa dalla copertina */}
           <div
             onTouchStart={handleHeaderTouchStart}
             onTouchEnd={handleHeaderTouchEnd}
-            className="relative px-3.5 pt-2.5 pb-3.5 sm:p-5 border-b border-stone-800 light:border-stone-200 shrink-0 bg-stone-900 light:bg-white overflow-hidden"
+            className="relative px-4 pt-3 pb-4 sm:p-6 border-b border-stone-800/80 light:border-stone-200/80 shrink-0 bg-stone-900 light:bg-white overflow-hidden"
           >
-            {/* Indicatore visivo di trascinamento verso il basso su mobile */}
-            <div className="w-10 h-1 rounded-full bg-stone-700 light:bg-stone-300 mx-auto mb-2.5 sm:hidden" />
+            {/* Sfondo atmosferico derivato dai colori reali della copertina */}
+            {book.cover_url && (
+              <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+                <img
+                  src={optimizeCoverUrl(book.cover_url, 300)}
+                  alt=""
+                  className="w-full h-full object-cover scale-125 blur-2xl opacity-45 light:opacity-35 saturate-150"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-stone-900/35 via-stone-900/75 to-stone-900 light:from-white/30 light:via-white/75 light:to-white" />
+              </div>
+            )}
 
-            {/* Copertina 3D + Info Principali + Pulsante Chiudi prominente */}
-            <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-              <div className="w-16 sm:w-20 md:w-24 aspect-[2/3] rounded-xl bg-stone-800 light:bg-stone-100 border border-stone-700 light:border-stone-300 overflow-hidden shrink-0 shadow-xl relative book-spine-effect">
+            {/* Indicatore visivo di trascinamento verso il basso su mobile */}
+            <div className="relative z-10 w-10 h-1 rounded-full bg-white/30 light:bg-stone-400/60 mx-auto mb-3 sm:hidden" />
+
+            {/* Copertina 3D in rilievo + Info Principali + Pulsante Chiudi frosted */}
+            <div className="relative z-10 flex items-start gap-3.5 sm:gap-5">
+              <div className="w-[82px] sm:w-[96px] md:w-[110px] aspect-[2/3] rounded-xl bg-stone-800 light:bg-stone-100 ring-1 ring-white/15 light:ring-black/10 overflow-hidden shrink-0 shadow-[0_16px_32px_-8px_rgba(0,0,0,0.68)] light:shadow-[0_14px_28px_-6px_rgba(30,20,10,0.32)] relative book-spine-effect">
                 {book.cover_url ? (
                   <CoverImage
                     src={book.cover_url}
@@ -586,7 +637,7 @@ export function BookDetailModal({
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-1.5 text-center bg-stone-850 light:bg-stone-100">
-                    <BookMarked size={18} className="text-stone-500 mb-0.5" />
+                    <BookMarked size={20} className="text-stone-500 mb-0.5" />
                     <span className="text-[11px] text-stone-400 leading-tight">
                       Nessuna copertina
                     </span>
@@ -599,16 +650,16 @@ export function BookDetailModal({
                   <div className="min-w-0">
                     <h3
                       id="book-detail-title"
-                      className="font-serif font-bold text-base sm:text-xl text-stone-100 light:text-stone-900 leading-snug line-clamp-2"
+                      className="font-serif font-bold text-lg sm:text-2xl text-stone-50 light:text-stone-950 leading-tight line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] light:drop-shadow-none"
                     >
                       {book.title}
                     </h3>
                     {bookDetails?.subtitle && (
-                      <p className="text-[11px] sm:text-xs text-stone-400 light:text-stone-500 italic line-clamp-1 mt-0.5">
+                      <p className="text-[11px] sm:text-xs text-stone-300 light:text-stone-600 italic line-clamp-1 mt-0.5">
                         {bookDetails.subtitle}
                       </p>
                     )}
-                    <p className="text-xs sm:text-sm font-semibold text-amber-400 light:text-amber-700 mt-0.5 truncate">
+                    <p className="text-xs sm:text-sm font-semibold accent-ink mt-1 truncate">
                       {book.author}
                     </p>
                   </div>
@@ -616,7 +667,7 @@ export function BookDetailModal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-9 h-9 rounded-full bg-stone-800/90 light:bg-stone-100 border border-stone-700 light:border-stone-300 flex items-center justify-center text-stone-200 light:text-stone-700 hover:text-stone-100 light:hover:text-stone-950 hover:bg-stone-750 light:hover:bg-stone-200 transition-all shrink-0 cursor-pointer active:scale-95 shadow-sm"
+                    className="w-9 h-9 rounded-full bg-stone-950/60 light:bg-white/85 backdrop-blur-md border border-white/15 light:border-stone-300/80 flex items-center justify-center text-stone-100 light:text-stone-700 hover:bg-stone-900/80 light:hover:bg-white transition-all shrink-0 cursor-pointer active:scale-95 shadow-sm"
                     aria-label="Chiudi scheda libro"
                     title="Chiudi scheda libro"
                   >
@@ -667,6 +718,56 @@ export function BookDetailModal({
 
           {/* Contenuto scrollabile della Scheda Libro */}
           <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3 sm:space-y-4 flex-1">
+            {/* VALUTAZIONE IN PRIMO PIANO (compatta e subito visibile per i libri completati) */}
+            {book.status === 'completed' && (
+              <div className="rounded-xl border border-amber-400/35 light:border-amber-300/90 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-stone-900/50 light:from-amber-50 light:via-amber-50/60 light:to-white px-3.5 py-2.5 shadow-xs flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+                  <StarRating
+                    value={book.rating}
+                    readOnly={book.rating > 0 && !editingRating}
+                    showValue={false}
+                    onChange={async (newRating) => {
+                      const updated = { ...book, rating: newRating };
+                      setBook(updated);
+                      setEditingRating(false);
+                      onUpdateBook(updated);
+                      await supabase
+                        .from('books')
+                        .update({ rating: newRating, updated_at: new Date().toISOString() })
+                        .eq('id', book.id);
+                    }}
+                    size={21}
+                  />
+                  {book.rating > 0 ? (
+                    <span className="font-serif text-base sm:text-lg font-extrabold text-amber-300 light:text-amber-700 leading-none tabular-nums">
+                      {book.rating.toLocaleString('it-IT')}
+                      <span className="text-[11px] font-sans font-semibold text-amber-200/70 light:text-amber-700/70 ml-0.5">
+                        /5
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-xs text-stone-400 light:text-stone-600">
+                      Tocca per votare
+                    </span>
+                  )}
+                </div>
+
+                {book.rating > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingRating((v) => !v)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer active:scale-95 shrink-0 ${
+                      editingRating
+                        ? 'btn-amber border-transparent shadow-xs'
+                        : 'bg-stone-900/80 light:bg-white hover:bg-stone-800 light:hover:bg-amber-50 text-amber-200 light:text-amber-900 border-amber-400/35 light:border-amber-300'
+                    }`}
+                  >
+                    {editingRating ? 'Fatto' : 'Cambia'}
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* PROTAGONISTI / COPPIA DELLA STORIA */}
             {editingCharacters ? (
               <form
@@ -944,18 +1045,19 @@ export function BookDetailModal({
               </div>
             )}
 
-            {/* 3. STATO DI LETTURA E VALUTAZIONE PERSONALE */}
-            <div className="bg-stone-850/60 light:bg-stone-50/70 border border-stone-800 light:border-stone-200 rounded-2xl p-3 sm:p-4 space-y-2.5">
-              <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 pb-2.5 border-b border-stone-800/80 light:border-stone-200/80">
-                <span className="text-xs font-semibold text-stone-300 light:text-stone-700">
-                  Stato nella tua libreria:
+            {/* 3. STATO DI LETTURA, ABBANDONO E RILETTURE */}
+            <div className="bg-stone-850/60 light:bg-stone-50/70 border border-stone-800 light:border-stone-200 rounded-2xl p-3 sm:p-4 space-y-3">
+              <div className="space-y-2 pb-3 border-b border-stone-800/80 light:border-stone-200/80">
+                <span className="block text-xs font-semibold text-stone-300 light:text-stone-700">
+                  Stato nella tua libreria
                 </span>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {(
                     [
                       { value: 'want', label: 'Da leggere' },
                       { value: 'reading', label: 'In lettura' },
                       { value: 'completed', label: 'Completato' },
+                      { value: 'dnf', label: 'Abbandonato' },
                     ] as const
                   ).map((opt) => {
                     const active = book.status === opt.value;
@@ -964,21 +1066,133 @@ export function BookDetailModal({
                         key={opt.value}
                         type="button"
                         onClick={() => handleStatusChange(opt.value)}
-                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${active
+                        className={`inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-xl text-xs sm:text-[11px] font-semibold border transition-all cursor-pointer active:scale-95 whitespace-nowrap ${active
                             ? opt.value === 'reading'
                               ? 'bg-amber-500/20 light:bg-amber-100 text-amber-300 light:text-amber-800 border-amber-500/40'
                               : opt.value === 'completed'
                                 ? 'bg-emerald-500/20 light:bg-emerald-100 text-emerald-300 light:text-emerald-800 border-emerald-500/40'
-                                : 'bg-sky-500/20 light:bg-sky-100 text-sky-300 light:text-sky-800 border-sky-500/40'
+                                : opt.value === 'dnf'
+                                  ? 'bg-rose-500/20 light:bg-rose-100 text-rose-300 light:text-rose-800 border-rose-500/40'
+                                  : 'bg-sky-500/20 light:bg-sky-100 text-sky-300 light:text-sky-800 border-sky-500/40'
                             : 'bg-stone-900/70 light:bg-white text-stone-400 light:text-stone-600 border-stone-750 light:border-stone-200 hover:text-stone-200'
                           }`}
                       >
-                        {opt.label}
+                        {opt.value === 'dnf' && <Ban size={12} className="shrink-0" />}
+                        <span>{opt.label}</span>
                       </button>
                     );
                   })}
                 </div>
+
+                {/* Nota opzionale per libri Abbandonati */}
+                {book.status === 'dnf' && (
+                  <div className="pt-1.5 flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={dnfReasonInput}
+                      onChange={(e) => setDnfReasonInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void handleSaveDnfReason();
+                        }
+                      }}
+                      placeholder="Motivo abbandono (es. Troppo lento, non faceva per me)…"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-stone-900 light:bg-white border border-stone-700 light:border-stone-300 text-xs text-stone-100 light:text-stone-900 placeholder:text-stone-500 focus:outline-none focus:border-amber-500/50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveDnfReason()}
+                      className="px-2.5 py-1.5 rounded-lg btn-amber text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
+                    >
+                      Salva
+                    </button>
+                  </div>
+                )}
               </div>
+
+              {/* Riletture (visibile per i libri Completati) */}
+              {book.status === 'completed' && (
+                <div className="pb-3 border-b border-stone-800/80 light:border-stone-200/80 space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-300 light:text-stone-700">
+                      <RotateCw size={13} className="accent-ink shrink-0" />
+                      <span>
+                        {(book.rereads?.length ?? 0) > 0
+                          ? `Letto ${(book.rereads?.length ?? 0) + 1} volte`
+                          : 'Riletture'}
+                      </span>
+                    </div>
+                    {!addingReread && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRereadDateInput(new Date().toISOString().split('T')[0]);
+                          setAddingReread(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 text-[11px] font-semibold text-stone-200 light:text-stone-800 cursor-pointer transition-colors"
+                      >
+                        <Plus size={12} />
+                        <span>Segna rilettura</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {addingReread && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <input
+                        type="date"
+                        value={rereadDateInput}
+                        onChange={(e) => setRereadDateInput(e.target.value)}
+                        className="px-2.5 py-1 rounded-lg bg-stone-900 light:bg-white border border-stone-700 light:border-stone-300 text-xs text-stone-100 light:text-stone-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleAddReread(rereadDateInput)}
+                        className="px-2.5 py-1 rounded-lg btn-amber text-[11px] font-semibold cursor-pointer"
+                      >
+                        Conferma
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAddingReread(false)}
+                        className="px-2 py-1 rounded-lg bg-stone-800 light:bg-stone-200 text-[11px] text-stone-300 light:text-stone-700 cursor-pointer"
+                      >
+                        Annulla
+                      </button>
+                    </div>
+                  )}
+
+                  {(book.rereads?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(book.rereads || []).map((iso, idx) => {
+                        const d = new Date(iso);
+                        const formatted = isNaN(d.getTime())
+                          ? iso
+                          : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+                        return (
+                          <span
+                            key={`${iso}-${idx}`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium accent-badge border"
+                          >
+                            <span>Riletto il {formatted}</span>
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveReread(idx)}
+                              className="opacity-70 hover:opacity-100 cursor-pointer"
+                              aria-label="Rimuovi rilettura"
+                              title="Rimuovi questa rilettura"
+                            >
+                              <X size={11} />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Controllo Priorità se il libro è nella lista Da Leggere */}
               {book.status === 'want' && priorityRank !== undefined && (
@@ -1037,41 +1251,6 @@ export function BookDetailModal({
                       </button>
                     </div>
                   )}
-                </div>
-              )}
-
-              {/* Valutazione con stelle (solo per i libri già letti, bloccata di default se già votato) */}
-              {book.status === 'completed' && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-stone-300 light:text-stone-700 font-semibold">
-                    La tua valutazione:
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <StarRating
-                      value={book.rating}
-                      readOnly={book.rating > 0 && !editingRating}
-                      onChange={async (newRating) => {
-                        const updated = { ...book, rating: newRating };
-                        setBook(updated);
-                        setEditingRating(false);
-                        onUpdateBook(updated);
-                        await supabase
-                          .from('books')
-                          .update({ rating: newRating, updated_at: new Date().toISOString() })
-                          .eq('id', book.id);
-                      }}
-                      size={19}
-                    />
-                    {book.rating > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setEditingRating((v) => !v)}
-                        className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 text-stone-300 light:text-stone-700 border border-stone-700 light:border-stone-300 cursor-pointer transition-colors"
-                      >
-                        {editingRating ? 'Blocca' : 'Cambia'}
-                      </button>
-                    )}
-                  </div>
                 </div>
               )}
             </div>

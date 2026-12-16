@@ -6,9 +6,16 @@ type StarRatingProps = {
   onChange?: (value: number) => void;
   size?: number;
   readOnly?: boolean;
+  showValue?: boolean;
 };
 
-export function StarRating({ value, onChange, size = 24, readOnly = false }: StarRatingProps) {
+export function StarRating({
+  value,
+  onChange,
+  size = 24,
+  readOnly = false,
+  showValue = true,
+}: StarRatingProps) {
   const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   const displayValue = hoverValue ?? value;
@@ -95,7 +102,7 @@ export function StarRating({ value, onChange, size = 24, readOnly = false }: Sta
           </button>
         );
       })}
-      {displayValue > 0 && (
+      {showValue && displayValue > 0 && (
         <span className="ml-1 text-[11px] font-sans font-semibold text-amber-400/90 light:text-amber-700 tabular-nums">
           {displayValue % 1 === 0 ? displayValue : displayValue.toFixed(1)}
         </span>

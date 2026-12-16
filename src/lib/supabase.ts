@@ -45,6 +45,8 @@ export function clearUserLocalCaches(userId?: string | null) {
       'books_plots',
       'books_tags',
       'books_characters',
+      'books_rereads',
+      'books_dnf_reason',
       'reading_goals',
       'books_want_priority',
       'books_best_order',
@@ -303,6 +305,8 @@ export async function getFreshUserDeduped(force = false) {
   return inFlightGetUser;
 }
 
+export type BookStatus = 'reading' | 'completed' | 'want' | 'dnf';
+
 export type Book = {
   id: string;
   user_id: string;
@@ -310,7 +314,7 @@ export type Book = {
   author: string;
   cover_url: string | null;
   rating: number;
-  status: 'reading' | 'completed' | 'want';
+  status: BookStatus;
   read_at: string | null;
   started_at?: string | null;
   pages?: number | null;
@@ -321,6 +325,8 @@ export type Book = {
   plot?: string | null;
   tags?: string[];
   characters?: string | null;
+  rereads?: string[];
+  dnf_reason?: string | null;
 };
 
 export type Note = {

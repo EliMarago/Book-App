@@ -380,6 +380,8 @@ export function AddBookModal({
         author: author.trim(),
         cover_url: finalCoverUrl,
         status,
+        rereads: book.rereads,
+        dnf_reason: book.dnf_reason,
         read_at: computedReadAt,
         started_at: status === 'reading' ? computedStartedAt : null,
         pages: validPages,

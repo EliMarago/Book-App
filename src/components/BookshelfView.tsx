@@ -1805,8 +1805,21 @@ export function BookshelfView({
                         <div key={`${section.id}-covers`} className="space-y-5 sm:space-y-6">
                           {coverRows.map((coverRow, rIdx) => (
                             <div key={`${section.id}-cover-row-${rIdx}`} className="relative">
+                              {/* Luce calda soffusa da faretto dall'alto del ripiano */}
+                              {customization.background !== 'clean' && (
+                                <div
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute inset-x-0 top-0 bottom-7 z-0 rounded-t-xl ${
+                                    isAlwaysLightWall ? 'shelf-bay-spotlight-light' : 'shelf-bay-spotlight'
+                                  }`}
+                                />
+                              )}
                               {/* Fila di volumi 3D appoggiati fisicamente sopra la tavola in legno */}
                               <div className="pt-2.5 sm:pt-3.5 px-2 sm:px-4 relative z-20">
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-x-2 bottom-0 h-5 z-0 shelf-contact-shadow"
+                                />
                                 <div className={`grid ${coverGridColsClass} gap-x-4 xs:gap-x-3.5 sm:gap-x-5 items-end pb-[5px]`}>
                                   {coverRow.map(({ book, globalIdx }) => {
                                     const spine = getBookSpineStyle(
@@ -2249,8 +2262,21 @@ export function BookshelfView({
                         <div key={`${section.id}-${shelfStyle}`} className="space-y-6 sm:space-y-7">
                           {rows.map((row, rIdx) => (
                             <div key={`${section.id}-row-${rIdx}`} className="relative">
+                              {/* Luce calda soffusa da faretto dall'alto del ripiano */}
+                              {customization.background !== 'clean' && (
+                                <div
+                                  aria-hidden="true"
+                                  className={`pointer-events-none absolute inset-x-0 top-0 bottom-7 z-0 rounded-t-xl ${
+                                    isAlwaysLightWall ? 'shelf-bay-spotlight-light' : 'shelf-bay-spotlight'
+                                  }`}
+                                />
+                              )}
                               {/* Area libri appoggiati fisicamente sopra il piano 3D della mensola */}
                               <div className="pt-2 sm:pt-3 px-0.5 sm:px-1 relative z-20">
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-x-2 bottom-0 h-5 z-0 shelf-contact-shadow"
+                                />
                                 <div className="flex items-end justify-between gap-1.5 sm:gap-2 px-1 sm:px-1.5 pt-3 sm:pt-4 pb-[5px] overflow-x-auto overflow-y-hidden no-scrollbar min-h-[234px] xs:min-h-[244px] sm:min-h-[252px] touch-manipulation">
                                   {/* Sequenza di libri (dorsi cilindrici 3D + eventuali copertine frontali su basetta) */}
                                   <div className="flex items-end gap-[2px] xs:gap-[3px] sm:gap-[3px] shrink-0">

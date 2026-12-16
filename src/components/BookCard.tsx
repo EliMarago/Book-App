@@ -11,6 +11,8 @@ import {
   Sparkles,
   CheckCircle2,
   Clock,
+  Ban,
+  RotateCw,
 } from 'lucide-react';
 import type { Book, Note } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
@@ -327,28 +329,26 @@ function BookCardComponent({
 
   const renderBottomBar = () => (
     <>
-      {/* Azioni (Scheda + Note), allineate a sinistra */}
+      {/* Azioni (Scheda + Note), stile soft senza bordi pesanti */}
       <div className="inline-flex items-center gap-1.5 shrink-0">
-        {/* Pulsante Scheda / Trama (icona: la scheda si apre anche da copertina e titolo) */}
         {onInspect && (
           <button
             type="button"
             onClick={() => onInspect(book)}
             aria-label="Apri Scheda Libro e trama"
-            className="relative before:absolute before:-inset-2 shrink-0 h-7 w-7 lg:h-8 lg:w-8 inline-flex items-center justify-center rounded-full border border-stone-600 light:border-stone-300 text-amber-400 light:text-amber-600 hover:border-amber-500/40 hover:bg-stone-700/50 light:hover:bg-stone-100 transition-all cursor-pointer active:scale-95"
+            className="relative before:absolute before:-inset-2 shrink-0 h-7 w-7 lg:h-8 lg:w-8 inline-flex items-center justify-center rounded-full bg-stone-800/75 light:bg-stone-100 accent-ink hover:bg-stone-750 light:hover:bg-stone-200/80 transition-all cursor-pointer active:scale-95"
             title="Apri Scheda Libro e trama"
           >
             <BookOpen size={13} className="shrink-0" />
           </button>
         )}
 
-        {/* Pulsante Note */}
         <button
           type="button"
           onClick={() => setShowNotesModal(true)}
-          className={`relative before:absolute before:-inset-y-2 shrink-0 h-7 lg:h-8 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 lg:px-3 rounded-full border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${displayCount > 0
-              ? 'border-amber-500/40 light:border-amber-300 text-amber-300 light:text-amber-800 bg-amber-500/10 light:bg-amber-50 hover:bg-amber-500/20 light:hover:bg-amber-100'
-              : 'border-stone-600 light:border-stone-300 text-stone-300 light:text-stone-700 hover:bg-stone-700/50 light:hover:bg-stone-100'
+          className={`relative before:absolute before:-inset-y-2 shrink-0 h-7 lg:h-8 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 lg:px-3 rounded-full transition-all cursor-pointer whitespace-nowrap active:scale-95 ${displayCount > 0
+              ? 'accent-badge border'
+              : 'bg-stone-800/75 light:bg-stone-100 text-stone-300 light:text-stone-700 hover:bg-stone-750 light:hover:bg-stone-200/80'
             } ${showNotesModal ? 'ring-1 ring-amber-500/40 light:ring-amber-400' : ''}`}
           title={
             displayCount > 0
@@ -356,7 +356,7 @@ function BookCardComponent({
               : 'Note (clicca per scrivere citazioni o riflessioni)'
           }
         >
-          <StickyNote size={12} className={`shrink-0 ${displayCount > 0 ? 'text-amber-400 light:text-amber-600' : 'text-stone-400 light:text-stone-500'}`} />
+          <StickyNote size={12} className={`shrink-0 ${displayCount > 0 ? 'accent-ink' : 'text-stone-400 light:text-stone-500'}`} />
           <span>
             {displayCount === 0
               ? 'Note'
@@ -370,7 +370,7 @@ function BookCardComponent({
   );
 
   const renderProgressWidget = () => (
-    <div className="p-3 sm:p-3.5 bg-amber-950/25 light:bg-amber-50/80 border border-amber-500/25 light:border-amber-200/90 rounded-xl transition-all">
+    <div className="pt-3 border-t border-stone-800/75 light:border-stone-200/80 transition-all">
       {editingProgress ? (
         <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-1.5 flex-nowrap min-w-0">
@@ -461,9 +461,9 @@ function BookCardComponent({
               </span>
             </div>
             {book.pages && book.pages > 0 && (
-              <div className="w-full bg-stone-950/70 light:bg-stone-200 h-2 rounded-full mb-2.5">
+              <div className="w-full bg-stone-950/70 light:bg-stone-200/90 h-1.5 rounded-full mb-2.5 overflow-hidden">
                 <div
-                  className={`bg-gradient-to-r from-amber-300 via-amber-500 to-orange-600 h-full rounded-full transition-all duration-300 ${(book.read_pages || 0) > 0 ? 'shadow-[0_0_10px_1px_rgba(249,115,22,0.55)]' : ''}`}
+                  className="bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500 h-full rounded-full transition-all duration-300"
                   style={{
                     width: `${Math.min(100, Math.max(0, ((book.read_pages || 0) / book.pages) * 100))}%`,
                   }}
@@ -472,8 +472,8 @@ function BookCardComponent({
             )}
           </div>
 
-          {/* Avanzamento rapido: +10 / +25 / +50 pagine */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Avanzamento rapido (+10 / +25 / +50) + tasto Finito su una sola riga pulita */}
+          <div className="flex items-center gap-1.5 flex-wrap">
             {[10, 25, 50].map((n) => (
               <button
                 key={n}
@@ -486,27 +486,21 @@ function BookCardComponent({
                   savingProgress ||
                   Boolean(book.pages && book.pages > 0 && (book.read_pages || 0) >= book.pages)
                 }
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500/35 light:border-amber-300 text-amber-300 light:text-amber-800 bg-amber-500/15 light:bg-amber-100/70 hover:bg-amber-500/25 light:hover:bg-amber-200/70 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95"
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-stone-800/80 light:bg-stone-100 text-stone-200 light:text-stone-800 hover:bg-stone-750 light:hover:bg-stone-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 tabular-nums"
                 title={`Aggiungi ${n} pagine lette`}
               >
-                +{n} pag.
+                +{n}
               </button>
             ))}
             {savingProgress && <Loader2 size={13} className="animate-spin text-amber-400" />}
-          </div>
 
-          {/* Pulsante "Finito" responsive e dinamico */}
-          <div className="flex items-center justify-between pt-2.5 border-t border-amber-500/15 light:border-amber-200/60 mt-2.5 gap-2">
-            <span className="text-xs text-stone-400 light:text-stone-500 truncate">
-              Hai finito il libro?
-            </span>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowFinishDialog(true);
               }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 light:text-emerald-700 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 border border-emerald-500/35 light:border-emerald-300 px-3.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+              className="ml-auto flex items-center gap-1 text-xs font-semibold text-emerald-300 light:text-emerald-800 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 px-3 py-1 rounded-lg transition-all cursor-pointer active:scale-95 shrink-0"
               title="Ho finito di leggere tutto il libro! Segna come Completato"
             >
               <CheckCircle2 size={13} className="text-emerald-400 light:text-emerald-600 shrink-0" />
@@ -520,15 +514,15 @@ function BookCardComponent({
 
   return (
     <div
-      className={`group rounded-2xl border transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.99] sm:active:scale-100 ${highlight
-          ? 'bg-gradient-to-br from-amber-950/30 via-stone-850 to-stone-900 light:from-amber-50/70 light:via-white light:to-amber-50/30 border-amber-500/40 light:border-amber-300 shadow-lg shadow-amber-500/5 hover:border-amber-400/60 light:hover:border-amber-400 ring-1 ring-amber-500/20 light:ring-amber-300/40'
-          : 'bg-stone-850/80 light:bg-white border-stone-800/80 light:border-stone-200/90 hover:border-stone-700 light:hover:border-stone-300 hover:shadow-md shadow-xs'
+      className={`group rounded-2xl border card-lift transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.99] sm:active:scale-100 ${highlight
+          ? 'bg-gradient-to-br from-amber-950/25 via-stone-850 to-stone-900 light:from-amber-50/55 light:via-white light:to-stone-50/60 border-amber-500/35 light:border-amber-200/90 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] light:shadow-[0_8px_24px_-10px_rgba(146,64,14,0.14)] hover:border-amber-400/55 light:hover:border-amber-300'
+          : 'bg-stone-850/75 light:bg-white border-stone-800/70 light:border-stone-200/80 hover:border-stone-700 light:hover:border-stone-300 shadow-[0_4px_16px_-6px_rgba(0,0,0,0.42)] light:shadow-[0_4px_16px_-8px_rgba(40,28,15,0.08)] hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.52)] light:hover:shadow-[0_10px_24px_-10px_rgba(40,28,15,0.14)]'
         } overflow-hidden h-full flex flex-col`}
     >
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
         {/* Sezione superiore: Copertina e dettagli del libro */}
-        <div className="flex items-start gap-3 sm:gap-4 flex-1">
-          {/* Copertina a proporzioni fisse con effetto dorso libro e segnalibro per libri in lettura */}
+        <div className="flex items-start gap-3.5 sm:gap-4 flex-1">
+          {/* Copertina a proporzioni fisse con ombra fisica morbida e segnalibro per libri in lettura */}
           <div className="relative shrink-0 self-start">
             {book.status === 'reading' && (
               <BookmarkRibbon className="right-[12%]" width={10} up={7} down={24} />
@@ -541,7 +535,7 @@ function BookCardComponent({
                   handleAutoFetchCover();
                 }
               }}
-              className="relative w-20 lg:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-stone-900 light:bg-stone-100 flex items-center justify-center shadow-md border border-stone-800/80 light:border-stone-200 book-spine-effect group/cover cursor-pointer"
+              className="relative w-20 lg:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-stone-900 light:bg-stone-100 flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(0,0,0,0.62)] light:shadow-[0_10px_20px_-6px_rgba(45,28,12,0.26)] ring-1 ring-white/10 light:ring-black/10 book-spine-effect group/cover cursor-pointer"
               title={book.cover_url ? 'Clicca per aprire la Scheda Libro e la trama' : 'Clicca per cercare la copertina in automatico'}
             >
             {book.cover_url && !coverFailed ? (
@@ -684,13 +678,13 @@ function BookCardComponent({
                   {book.tags.slice(0, 2).map((t) => (
                     <span
                       key={t}
-                      className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 light:bg-amber-50 text-amber-300 light:text-amber-800 border border-amber-500/25 light:border-amber-200/90 leading-tight truncate min-w-0"
+                      className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-stone-800/80 light:bg-stone-100 text-stone-300 light:text-stone-700 leading-tight truncate min-w-0"
                     >
                       {t}
                     </span>
                   ))}
                   {book.tags.length > 2 && (
-                    <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full bg-stone-800 light:bg-stone-100 text-stone-300 light:text-stone-600 border border-stone-700 light:border-stone-200 leading-tight tabular-nums shrink-0">
+                    <span className="text-[10.5px] font-medium px-1.5 py-0.5 rounded-full bg-stone-800/60 light:bg-stone-100 text-stone-400 light:text-stone-500 leading-tight tabular-nums shrink-0">
                       +{book.tags.length - 2}
                     </span>
                   )}
@@ -737,26 +731,61 @@ function BookCardComponent({
           </div>
         )}
 
-        {/* Se è completato: barra inferiore dedicata con stato Letto e data di completamento */}
+        {/* Se è completato: barra inferiore dedicata con stato Letto, data e conteggio riletture */}
         {book.status === 'completed' && (
-          <div className="mt-2.5 pt-2 border-t border-emerald-500/15 light:border-emerald-200/70 flex items-center gap-1.5">
-            <CheckCircle2 size={13} className="text-emerald-400 light:text-emerald-600 shrink-0" />
-            <span className="text-[11px] text-emerald-400 light:text-emerald-700 font-semibold truncate">
-              {book.read_at ? (
-                <>
-                  <span className="mr-1">Letto il</span>
-                  <span>
-                    {new Date(book.read_at).toLocaleDateString('it-IT', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: '2-digit',
-                    })}
-                  </span>
-                </>
-              ) : (
-                'Letto'
-              )}
-            </span>
+          <div className="mt-2.5 pt-2 border-t border-emerald-500/15 light:border-emerald-200/70 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <CheckCircle2 size={13} className="text-emerald-400 light:text-emerald-600 shrink-0" />
+              <span className="text-[11px] text-emerald-400 light:text-emerald-700 font-semibold truncate">
+                {book.read_at ? (
+                  <>
+                    <span className="mr-1">Letto il</span>
+                    <span>
+                      {new Date(book.read_at).toLocaleDateString('it-IT', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: '2-digit',
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  'Letto'
+                )}
+              </span>
+            </div>
+            {(book.rereads?.length ?? 0) > 0 && (
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold accent-badge border shrink-0 tabular-nums"
+                title={`Letto ${(book.rereads?.length ?? 0) + 1} volte`}
+              >
+                <RotateCw size={10} />
+                <span>{(book.rereads?.length ?? 0) + 1}ª lettura</span>
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Se è Abbandonato (DNF): motivo opzionale + tasto rapido Riprendi */}
+        {book.status === 'dnf' && (
+          <div className="mt-2.5 pt-2 border-t border-stone-800/70 light:border-stone-200/80 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Ban size={13} className="text-rose-400 light:text-rose-600 shrink-0" />
+              <span
+                className="text-[11px] font-semibold truncate text-rose-300 light:text-rose-700"
+                title={book.dnf_reason || undefined}
+              >
+                Abbandonato{book.dnf_reason ? ` · ${book.dnf_reason}` : ''}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleStatusChange('reading')}
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 text-stone-200 light:text-stone-800 font-semibold text-[11px] cursor-pointer active:scale-95 transition-all"
+              title="Riprendi la lettura"
+            >
+              <Flame size={11} className="accent-ink shrink-0" />
+              <span>Riprendi</span>
+            </button>
           </div>
         )}
       </div>

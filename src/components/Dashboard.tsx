@@ -22,6 +22,8 @@ import {
   X,
   LayoutGrid,
   Pencil,
+  BarChart3,
+  Ban,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
@@ -38,6 +40,8 @@ import {
   getStoredTags,
   getStoredCharacters,
   getStoredStartedReadingDates,
+  getStoredRereads,
+  getStoredDnfReasons,
   saveBookStartedReadingDate,
   removeBookStartedReadingDate,
   syncBookStartedReadingToSupabase,
@@ -80,6 +84,9 @@ const AddBookModal = lazy(() =>
 );
 const BackupManager = lazy(() =>
   import('./BackupManager').then((m) => ({ default: m.BackupManager }))
+);
+const ReadingStatsModal = lazy(() =>
+  import('./ReadingStatsModal').then((m) => ({ default: m.ReadingStatsModal }))
 );
 import { useReadingGoals } from '@/hooks/useReadingGoals';
 import { useBookPriority } from '@/hooks/useBookPriority';
@@ -164,6 +171,7 @@ export function Dashboard() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showStatsModal, setShowStatsModal] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   useBodyScrollLock(showBackupModal || showSignOutConfirm);
   const [profileAvatar, setProfileAvatar] = useState(() =>
@@ -338,6 +346,8 @@ export function Dashboard() {
           storedLocalTags,
           storedLocalCharacters,
           storedLocalStartedDates,
+          storedLocalRereads,
+          storedLocalDnfReasons,
           initialNotesMeta,
         ] = await Promise.all([
           fetchBooksQuery(),
@@ -348,6 +358,8 @@ export function Dashboard() {
           getStoredTags(),
           getStoredCharacters(),
           getStoredStartedReadingDates(),
+          getStoredRereads(),
+          getStoredDnfReasons(),
           fetchNotesMetadataFromSupabase(),
         ]);
 
@@ -423,6 +435,11 @@ export function Dashboard() {
             tags: notesMeta.ok ? (notesMeta.tags[b.id] || storedLocalTags[b.id] || []) : (prev?.tags || storedLocalTags[b.id] || []),
             characters:
               (notesMeta.ok ? notesMeta.characters[b.id] : prev?.characters) || storedLocalCharacters[b.id] || null,
+            rereads: notesMeta.ok
+              ? (notesMeta.rereads[b.id] || storedLocalRereads[b.id] || [])
+              : (prev?.rereads || storedLocalRereads[b.id] || []),
+            dnf_reason:
+              (notesMeta.ok ? notesMeta.dnfReasons[b.id] : prev?.dnf_reason) || storedLocalDnfReasons[b.id] || null,
           };
         });
 
@@ -739,6 +756,11 @@ export function Dashboard() {
     [books, search, sortBy]
   );
 
+  const dnfBooks = useMemo(
+    () => sortBooks(books.filter((b) => b.status === 'dnf' && searchFilter(b)), sortBy),
+    [books, search, sortBy]
+  );
+
   const inspectingWantRank = useMemo(() => {
     if (!inspectingBook || inspectingBook.status !== 'want') return undefined;
     const sorted = sortWantBooks(rawBooks.filter((b) => b.status === 'want'));
@@ -796,6 +818,17 @@ export function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowStatsModal(true)}
+              className="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-stone-200 light:text-stone-750 hover:text-white light:hover:text-stone-950 bg-stone-800 light:bg-stone-100 hover:bg-stone-750 light:hover:bg-stone-200 border border-stone-700 light:border-stone-300 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-xs active:scale-95"
+              title="Statistiche e Riepilogo dell'Anno"
+              aria-label="Apri Statistiche e Riepilogo dell'Anno"
+            >
+              <BarChart3 size={14} className="accent-ink" />
+              <span className="hidden sm:inline">Statistiche</span>
+            </button>
+
             <button
               onClick={() => loadBooks(false, { force: true, manual: true })}
               disabled={isSyncing}
@@ -1468,11 +1501,41 @@ export function Dashboard() {
                   </section>
                 )}
 
+                {/* Sezione Abbandonati (DNF) — visibile solo se ce n'è almeno uno */}
+                {dnfBooks.length > 0 && (
+                  <section id="section-dnf-in-all" className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-stone-800 light:border-stone-200 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <Ban size={17} className="text-rose-400 light:text-rose-600" />
+                        <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-200 light:text-stone-900">
+                          Abbandonati (DNF)
+                        </h2>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-stone-800 light:bg-stone-100 text-stone-300 light:text-stone-700 border border-stone-700 light:border-stone-200 font-semibold tabular-nums">
+                          {dnfBooks.length}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                      {dnfBooks.map((book) => (
+                        <BookCard
+                          key={book.id}
+                          book={book}
+                          onUpdate={handleUpdateBook}
+                          onDelete={handleDeleteBook}
+                          onEdit={handleOpenEditBook}
+                          onInspect={setInspectingBook}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {/* Nessun risultato se la ricerca non trova nulla */}
                 {search &&
                   readingBooks.length === 0 &&
                   wantBooks.length === 0 &&
-                  completedBooks.length === 0 && (
+                  completedBooks.length === 0 &&
+                  dnfBooks.length === 0 && (
                     <div className="text-center py-16 text-stone-400">
                       <BookMarked size={40} className="mx-auto mb-3 text-stone-600" />
                       <p className="font-medium text-stone-300">Nessun libro trovato</p>
@@ -1690,6 +1753,17 @@ export function Dashboard() {
               setProfileAvatar(avatar);
             }}
             onClose={() => setShowProfileModal(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* Modale Statistiche & Riepilogo dell'Anno */}
+      {showStatsModal && (
+        <Suspense fallback={null}>
+          <ReadingStatsModal
+            books={books}
+            onInspectBook={(b) => setInspectingBook(b)}
+            onClose={() => setShowStatsModal(false)}
           />
         </Suspense>
       )}

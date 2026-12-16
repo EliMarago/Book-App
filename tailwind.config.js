@@ -7,6 +7,26 @@ export default {
       screens: {
         xs: '420px',
       },
+      // Misure "xs" e intermedie usate nel codice (presenti di default solo in Tailwind 4)
+      spacing: {
+        0.2: '0.05rem',
+        8.5: '2.125rem',
+      },
+      scale: {
+        98: '0.98',
+      },
+      borderRadius: {
+        xs: '0.125rem',
+      },
+      boxShadow: {
+        xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+      },
+      dropShadow: {
+        xs: '0 1px 1px rgb(0 0 0 / 0.05)',
+      },
+      backdropBlur: {
+        xs: '2px',
+      },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['"Lora"', 'Georgia', 'Cambria', 'serif'],

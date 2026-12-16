@@ -313,6 +313,8 @@ export async function fetchNotesMetadataFromSupabase(): Promise<{
   plots: Record<string, string>;
   tags: Record<string, string[]>;
   characters: Record<string, string>;
+  rereads: Record<string, string[]>;
+  dnfReasons: Record<string, string>;
   counts: Record<string, number>;
 }> {
   const emptyResult = {
@@ -324,6 +326,8 @@ export async function fetchNotesMetadataFromSupabase(): Promise<{
     plots: {},
     tags: {},
     characters: {},
+    rereads: {},
+    dnfReasons: {},
     counts: {},
   };
   try {
@@ -355,6 +359,8 @@ export async function fetchNotesMetadataFromSupabase(): Promise<{
     const plots: Record<string, string> = {};
     const tags: Record<string, string[]> = {};
     const characters: Record<string, string> = {};
+    const rereads: Record<string, string[]> = {};
+    const dnfReasons: Record<string, string> = {};
     const counts: Record<string, number> = {};
 
     for (const item of allRows) {
@@ -383,12 +389,35 @@ export async function fetchNotesMetadataFromSupabase(): Promise<{
         }
       } else if (item.content.startsWith('__CHARACTERS__:')) {
         characters[item.book_id] = item.content.replace('__CHARACTERS__:', '');
-      } else {
+      } else if (item.content.startsWith('__REREADS__:')) {
+        try {
+          const parsed = JSON.parse(item.content.replace('__REREADS__:', ''));
+          if (Array.isArray(parsed)) {
+            rereads[item.book_id] = parsed.filter((d): d is string => typeof d === 'string' && d.length > 0);
+          }
+        } catch {
+          // ignora riletture malformate
+        }
+      } else if (item.content.startsWith('__DNF_REASON__:')) {
+        dnfReasons[item.book_id] = item.content.replace('__DNF_REASON__:', '');
+      } else if (!item.content.startsWith('__')) {
         counts[item.book_id] = (counts[item.book_id] || 0) + 1;
       }
     }
 
-    return { ok: true, dates, startedDates, pages, readPages, plots, tags, characters, counts };
+    return {
+      ok: true,
+      dates,
+      startedDates,
+      pages,
+      readPages,
+      plots,
+      tags,
+      characters,
+      rereads,
+      dnfReasons,
+      counts,
+    };
   } catch (err) {
     console.error('Errore nel recupero note, date e pagine da Supabase:', err);
     return emptyResult;
@@ -596,4 +625,93 @@ export async function fetchDatesFromSupabase(): Promise<Record<string, string>> 
   const meta = await fetchNotesMetadataFromSupabase();
   return meta.dates;
 }
+
+/* ============================================================================
+   RILETTURE (storico date di ogni rilettura completata)
+   ============================================================================ */
+
+export function getStoredRereads(): Record<string, string[]> {
+  try {
+    const data = localStorage.getItem('books_rereads');
+    return data ? JSON.parse(data) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveBookRereads(bookId: string, rereads: string[]) {
+  try {
+    const stored = getStoredRereads();
+    if (rereads.length > 0) {
+      stored[bookId] = rereads;
+    } else {
+      delete stored[bookId];
+    }
+    localStorage.setItem('books_rereads', JSON.stringify(stored));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function syncBookRereadsToSupabase(bookId: string, rereads: string[]) {
+  markLocalMutation();
+  saveBookRereads(bookId, rereads);
+  try {
+    await supabase.from('notes').delete().eq('book_id', bookId).like('content', '__REREADS__:%');
+    if (rereads.length > 0) {
+      markLocalMutation();
+      await supabase
+        .from('notes')
+        .insert({ book_id: bookId, content: `__REREADS__:${JSON.stringify(rereads)}` });
+    }
+  } catch (err) {
+    console.error('Errore nel sincronizzare le riletture su Supabase:', err);
+  }
+}
+
+/* ============================================================================
+   MOTIVO PAUSA / ABBANDONO (DNF)
+   ============================================================================ */
+
+export function getStoredDnfReasons(): Record<string, string> {
+  try {
+    const data = localStorage.getItem('books_dnf_reason');
+    return data ? JSON.parse(data) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveBookDnfReason(bookId: string, reason: string | null) {
+  try {
+    const stored = getStoredDnfReasons();
+    const cleaned = reason?.trim() || '';
+    if (cleaned) {
+      stored[bookId] = cleaned;
+    } else {
+      delete stored[bookId];
+    }
+    localStorage.setItem('books_dnf_reason', JSON.stringify(stored));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function syncBookDnfReasonToSupabase(bookId: string, reason: string | null) {
+  markLocalMutation();
+  const cleaned = reason?.trim() || '';
+  saveBookDnfReason(bookId, cleaned || null);
+  try {
+    await supabase.from('notes').delete().eq('book_id', bookId).like('content', '__DNF_REASON__:%');
+    if (cleaned) {
+      markLocalMutation();
+      await supabase
+        .from('notes')
+        .insert({ book_id: bookId, content: `__DNF_REASON__:${cleaned}` });
+    }
+  } catch (err) {
+    console.error('Errore nel sincronizzare il motivo pausa/abbandono su Supabase:', err);
+  }
+}
+
 
