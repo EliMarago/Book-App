@@ -19,6 +19,28 @@ import {
 } from '@/lib/bookDates';
 import { FinishBookDialog } from './FinishBookDialog';
 import { useToast } from './Toast';
+import { useCoverProgressColors } from '@/hooks/useCoverProgressStyle';
+
+function ShelfCompactProgressFill({
+  coverUrl,
+  widthPercent,
+  isAlwaysDarkWall,
+}: {
+  coverUrl?: string | null;
+  widthPercent: number;
+  isAlwaysDarkWall: boolean;
+}) {
+  const coverColors = useCoverProgressColors(coverUrl, true, isAlwaysDarkWall);
+  return (
+    <div
+      className="h-full rounded-full accent-progress-fill transition-[width] duration-300 ease-out"
+      style={{
+        width: `${widthPercent}%`,
+        ...(coverColors ? { backgroundImage: coverColors.fillGradient } : {}),
+      }}
+    />
+  );
+}
 
 interface ReadingShelfProgressStripProps {
   books: Book[];
@@ -391,9 +413,10 @@ export function ReadingShelfProgressStrip({
                   }`}
                 >
                   {effectiveTotalForPreview !== null && (
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 transition-[width] duration-300 ease-out"
-                      style={{ width: `${barWidthPercent}%` }}
+                    <ShelfCompactProgressFill
+                      coverUrl={book.cover_url}
+                      widthPercent={barWidthPercent}
+                      isAlwaysDarkWall={isAlwaysDarkWall}
                     />
                   )}
                 </div>

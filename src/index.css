@@ -842,6 +842,11 @@ header {
   --accent-ink-light: #b45309;
   --accent-soft-bg: rgba(245, 158, 11, 0.15);
   --accent-soft-border: rgba(245, 158, 11, 0.35);
+  --accent-progress-from: #d97706;
+  --accent-progress-to: #fbbf24;
+  --accent-progress-glow: rgba(245, 158, 11, 0.38);
+  --accent-progress-track: #292524;
+  --accent-progress-track-light: #ede4d3;
 }
 
 [data-accent='rose'] {
@@ -858,6 +863,11 @@ header {
   --accent-ink-light: #be185d;
   --accent-soft-bg: rgba(225, 101, 130, 0.16);
   --accent-soft-border: rgba(225, 101, 130, 0.38);
+  --accent-progress-from: #be4b69;
+  --accent-progress-to: #f28ba3;
+  --accent-progress-glow: rgba(225, 101, 130, 0.38);
+  --accent-progress-track: #2a2124;
+  --accent-progress-track-light: #f3e1e6;
 }
 
 [data-accent='sage'] {
@@ -874,6 +884,11 @@ header {
   --accent-ink-light: #2b6b43;
   --accent-soft-bg: rgba(74, 165, 107, 0.16);
   --accent-soft-border: rgba(74, 165, 107, 0.38);
+  --accent-progress-from: #2f8552;
+  --accent-progress-to: #68c486;
+  --accent-progress-glow: rgba(74, 165, 107, 0.38);
+  --accent-progress-track: #1f2822;
+  --accent-progress-track-light: #dfece4;
 }
 
 [data-accent='burgundy'] {
@@ -890,6 +905,11 @@ header {
   --accent-ink-light: #881337;
   --accent-soft-bg: rgba(159, 50, 80, 0.18);
   --accent-soft-border: rgba(190, 70, 103, 0.4);
+  --accent-progress-from: #8c2443;
+  --accent-progress-to: #d45c7d;
+  --accent-progress-glow: rgba(190, 70, 103, 0.4);
+  --accent-progress-track: #2a1f23;
+  --accent-progress-track-light: #f1dfe5;
 }
 
 [data-accent='navy'] {
@@ -906,6 +926,75 @@ header {
   --accent-ink-light: #1e40af;
   --accent-soft-bg: rgba(79, 120, 196, 0.16);
   --accent-soft-border: rgba(79, 120, 196, 0.38);
+  --accent-progress-from: #365ca8;
+  --accent-progress-to: #7aa2eb;
+  --accent-progress-glow: rgba(79, 120, 196, 0.4);
+  --accent-progress-track: #1e2430;
+  --accent-progress-track-light: #e1e9f7;
+}
+
+/* Colore indipendente SOLO per la barra di avanzamento lettura (override opzionale su data-accent) */
+[data-progress-color='emerald'] {
+  --progress-bar-from: #059669;
+  --progress-bar-to: #34d399;
+  --progress-bar-glow: rgba(16, 185, 129, 0.38);
+  --progress-bar-track: #1f2824;
+  --progress-bar-track-light: #dff0e8;
+}
+
+[data-progress-color='amber'] {
+  --progress-bar-from: #d97706;
+  --progress-bar-to: #fbbf24;
+  --progress-bar-glow: rgba(245, 158, 11, 0.38);
+  --progress-bar-track: #292524;
+  --progress-bar-track-light: #ede4d3;
+}
+
+[data-progress-color='rose'] {
+  --progress-bar-from: #be4b69;
+  --progress-bar-to: #f28ba3;
+  --progress-bar-glow: rgba(225, 101, 130, 0.38);
+  --progress-bar-track: #2a2124;
+  --progress-bar-track-light: #f3e1e6;
+}
+
+[data-progress-color='burgundy'] {
+  --progress-bar-from: #8c2443;
+  --progress-bar-to: #d45c7d;
+  --progress-bar-glow: rgba(190, 70, 103, 0.4);
+  --progress-bar-track: #2a1f23;
+  --progress-bar-track-light: #f1dfe5;
+}
+
+[data-progress-color='navy'] {
+  --progress-bar-from: #365ca8;
+  --progress-bar-to: #7aa2eb;
+  --progress-bar-glow: rgba(79, 120, 196, 0.4);
+  --progress-bar-track: #1e2430;
+  --progress-bar-track-light: #e1e9f7;
+}
+
+[data-progress-color='champagne'] {
+  --progress-bar-from: #c2b29b;
+  --progress-bar-to: #efe2cc;
+  --progress-bar-glow: rgba(231, 220, 200, 0.32);
+  --progress-bar-track: #292524;
+  --progress-bar-track-light: #e7e2d9;
+}
+
+.light[data-progress-color='champagne'],
+[data-theme='light'][data-progress-color='champagne'] {
+  --progress-bar-from: #57534e;
+  --progress-bar-to: #292524;
+  --progress-bar-glow: rgba(41, 37, 36, 0.25);
+}
+
+[data-progress-color='terracotta'] {
+  --progress-bar-from: #b85d43;
+  --progress-bar-to: #df8a6c;
+  --progress-bar-glow: rgba(207, 116, 87, 0.4);
+  --progress-bar-track: #2a221f;
+  --progress-bar-track-light: #f1e4de;
 }
 
 .accent-badge {
@@ -932,6 +1021,30 @@ header {
   border-color: var(--accent-btn-bg) !important;
   background-color: var(--accent-soft-bg) !important;
   box-shadow: 0 0 0 2px var(--accent-soft-bg), 0 8px 18px -10px var(--accent-btn-shadow);
+}
+
+/* Barra di avanzamento lettura (segue la palette o il colore scelto solo per la barra) */
+.accent-progress-track {
+  background-color: var(--progress-bar-track, var(--accent-progress-track));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.light .accent-progress-track,
+[data-theme='light'] .accent-progress-track {
+  background-color: var(--progress-bar-track-light, var(--accent-progress-track-light));
+  box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.08);
+}
+
+.accent-progress-fill {
+  background-image: linear-gradient(
+    90deg,
+    var(--progress-bar-from, var(--accent-progress-from)) 0%,
+    var(--progress-bar-to, var(--accent-progress-to)) 100%
+  );
+}
+
+.accent-progress-fill-active {
+  box-shadow: 0 0 10px 1px var(--progress-bar-glow, var(--accent-progress-glow));
 }
 
 /* Pulsante primario: usa la palette di accento scelta dall'utente (default ambra) */

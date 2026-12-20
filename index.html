@@ -52,6 +52,9 @@
           if (parsedPrefs && parsedPrefs.accent) {
             document.documentElement.setAttribute('data-accent', parsedPrefs.accent);
           }
+          if (parsedPrefs && parsedPrefs.progressColor && parsedPrefs.progressColor !== 'auto') {
+            document.documentElement.setAttribute('data-progress-color', parsedPrefs.progressColor);
+          }
         }
       } catch (e) { }
     })();

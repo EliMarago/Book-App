@@ -29,7 +29,7 @@ import { StarRating } from './StarRating';
 import { CoverImage } from './CoverImage';
 import { FinishBookDialog } from './FinishBookDialog';
 import { useToast } from './Toast';
-import { BookmarkRibbon } from './BookmarkRibbon';
+import { useCoverProgressColors } from '@/hooks/useCoverProgressStyle';
 
 const BookNotesModal = lazy(() =>
   import('./BookNotesModal').then((m) => ({ default: m.BookNotesModal }))
@@ -57,6 +57,7 @@ function BookCardComponent({
   onShiftPriority?: (direction: 'left' | 'right' | 'first') => void;
 }) {
   const { toast } = useToast();
+  const coverProgressColors = useCoverProgressColors(book.cover_url, book.status === 'reading');
   const [showNotesModal, setShowNotesModal] = useState(false);
   const [notes] = useState<Note[] | null>(null);
   const [notesCount, setNotesCount] = useState<number>(book.notes_count ?? 0);
@@ -461,11 +462,20 @@ function BookCardComponent({
               </span>
             </div>
             {book.pages && book.pages > 0 && (
-              <div className="w-full bg-stone-800 light:bg-amber-200/75 h-2.5 rounded-full mb-3 ring-1 ring-inset ring-white/10 light:ring-amber-900/10 overflow-hidden">
+              <div
+                className="w-full accent-progress-track h-2.5 rounded-full mb-3 overflow-hidden"
+                style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
+              >
                 <div
-                  className={`bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 h-full rounded-full transition-all duration-300 ${(book.read_pages || 0) > 0 ? 'shadow-[0_0_10px_1px_rgba(249,115,22,0.55)]' : ''}`}
+                  className={`accent-progress-fill h-full rounded-full transition-all duration-300 ${(book.read_pages || 0) > 0 ? 'accent-progress-fill-active' : ''}`}
                   style={{
                     width: `${Math.min(100, Math.max(0, ((book.read_pages || 0) / book.pages) * 100))}%`,
+                    ...(coverProgressColors
+                      ? {
+                          backgroundImage: coverProgressColors.fillGradient,
+                          boxShadow: (book.read_pages || 0) > 0 ? coverProgressColors.glowShadow : 'none',
+                        }
+                      : {}),
                   }}
                 />
               </div>
@@ -522,11 +532,8 @@ function BookCardComponent({
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
         {/* Sezione superiore: Copertina e dettagli del libro */}
         <div className="flex items-start gap-3.5 sm:gap-4 flex-1">
-          {/* Copertina a proporzioni fisse con ombra fisica morbida e segnalibro per libri in lettura */}
+          {/* Copertina a proporzioni fisse con ombra fisica morbida */}
           <div className="relative shrink-0 self-start">
-            {book.status === 'reading' && (
-              <BookmarkRibbon className="right-[12%]" width={10} up={7} down={24} />
-            )}
             <div
               onClick={() => {
                 if (book.cover_url && onInspect) {

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { supabase, type Book } from '@/lib/supabase';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useCoverProgressColors } from '@/hooks/useCoverProgressStyle';
 import { StarRating } from './StarRating';
 import { CoverImage } from './CoverImage';
 import { optimizeCoverUrl } from '@/lib/coverUrl';
@@ -145,6 +146,7 @@ export function BookDetailModal({
   );
 
   const { toast } = useToast();
+  const coverProgressColors = useCoverProgressColors(book.cover_url, book.status === 'reading');
 
   const effectiveStartedAt = book.status === 'reading' ? (book.started_at || book.created_at) : null;
   const readingDuration = useMemo(
@@ -934,11 +936,15 @@ export function BookDetailModal({
 
                       {/* Barra di anteprima reattiva durante la digitazione */}
                       {book.pages && book.pages > 0 && (
-                        <div className="w-full bg-stone-800/90 light:bg-stone-200/90 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="w-full accent-progress-track h-2 rounded-full overflow-hidden"
+                          style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
+                        >
                           <div
-                            className="bg-amber-400 h-full rounded-full transition-all duration-150"
+                            className="accent-progress-fill h-full rounded-full transition-all duration-150"
                             style={{
                               width: `${previewPercent !== null ? previewPercent : 0}%`,
+                              ...(coverProgressColors ? { backgroundImage: coverProgressColors.fillGradient } : {}),
                             }}
                           />
                         </div>
@@ -996,13 +1002,23 @@ export function BookDetailModal({
                           setProgressInput(book.read_pages ? String(book.read_pages) : '');
                           setEditingProgress(true);
                         }}
-                        className="w-full bg-stone-950/70 light:bg-stone-200/90 h-2 rounded-full cursor-pointer group"
+                        className="w-full accent-progress-track h-2.5 rounded-full cursor-pointer group overflow-hidden"
+                        style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
                         title="Clicca per modificare la pagina"
                       >
                         <div
-                          className={`bg-gradient-to-r from-amber-300 via-amber-500 to-orange-600 h-full rounded-full transition-all duration-300 group-hover:brightness-110 ${readingPercent && readingPercent > 0 ? 'shadow-[0_0_10px_1px_rgba(249,115,22,0.55)]' : ''}`}
+                          className={`accent-progress-fill h-full rounded-full transition-all duration-300 group-hover:brightness-110 ${readingPercent && readingPercent > 0 ? 'accent-progress-fill-active' : ''}`}
                           style={{
                             width: `${readingPercent !== null ? readingPercent : 0}%`,
+                            ...(coverProgressColors
+                              ? {
+                                  backgroundImage: coverProgressColors.fillGradient,
+                                  boxShadow:
+                                    readingPercent && readingPercent > 0
+                                      ? coverProgressColors.glowShadow
+                                      : 'none',
+                                }
+                              : {}),
                           }}
                         />
                       </div>

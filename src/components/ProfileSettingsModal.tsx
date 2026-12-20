@@ -35,6 +35,7 @@ import {
 } from '@/lib/profileAvatars';
 import {
   ACCENT_PALETTES,
+  PROGRESS_BAR_COLORS,
   type StartupTab,
   type UserPreferences,
 } from '@/hooks/useUserPreferences';
@@ -406,6 +407,97 @@ export function ProfileSettingsModal({
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Colore indipendente solo per la barra di avanzamento lettura */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-stone-200 light:text-stone-800">
+                  Colore barra di avanzamento
+                </span>
+                <span className="text-[11px] text-stone-400 light:text-stone-500">
+                  {preferences.progressColor === 'auto'
+                    ? 'Segue la palette'
+                    : preferences.progressColor === 'cover'
+                      ? 'Colore della copertina'
+                      : 'Solo barra'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PROGRESS_BAR_COLORS.map((opt) => {
+                  const active = preferences.progressColor === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdatePreferences({ progressColor: opt.id })}
+                      className={`flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer active:scale-95 ${
+                        active
+                          ? 'bg-stone-800 light:bg-white border-stone-500 light:border-stone-400 text-stone-100 light:text-stone-950 ring-2 ring-stone-500/35'
+                          : 'bg-stone-900/60 light:bg-white/80 border-stone-800 light:border-stone-200 text-stone-400 light:text-stone-600 hover:border-stone-700'
+                      }`}
+                      title={
+                        opt.isAuto
+                          ? 'Segue automaticamente il colore della palette'
+                          : opt.isCover
+                            ? 'Adatta ogni barra al colore della copertina del libro'
+                            : opt.label
+                      }
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full flex items-center justify-center shadow-sm ring-1 ring-black/20"
+                        style={{ background: opt.swatch }}
+                      >
+                        {active && <Check size={11} className="text-white drop-shadow" />}
+                      </span>
+                      <span className="truncate max-w-full leading-none">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* Anteprima dal vivo della barra di avanzamento */}
+              <div className="rounded-xl px-3 py-2 bg-stone-900/75 light:bg-white border border-stone-800/80 light:border-stone-200/80">
+                {preferences.progressColor === 'cover' ? (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-stone-400 light:text-stone-600">
+                      <span>Ogni libro usa la propria copertina</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="w-full h-2 rounded-full bg-stone-800 light:bg-stone-200 overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: '72%',
+                            backgroundImage: 'linear-gradient(90deg, #be4b69 0%, #f28ba3 100%)',
+                          }}
+                        />
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-stone-800 light:bg-stone-200 overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: '48%',
+                            backgroundImage: 'linear-gradient(90deg, #2b7a78 0%, #64c2be 100%)',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between text-[11px] text-stone-400 light:text-stone-600 mb-1.5">
+                      <span>Anteprima barra</span>
+                      <span className="font-semibold tabular-nums text-stone-200 light:text-stone-800">64%</span>
+                    </div>
+                    <div className="w-full accent-progress-track h-2.5 rounded-full overflow-hidden">
+                      <div
+                        className="accent-progress-fill accent-progress-fill-active h-full rounded-full transition-all duration-300"
+                        style={{ width: '64%' }}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 

@@ -3,16 +3,28 @@ import { supabase, getFreshUserDeduped } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 
 export type AccentPaletteId = 'amber' | 'rose' | 'sage' | 'burgundy' | 'navy';
+export type ProgressBarColorId =
+  | 'auto'
+  | 'cover'
+  | 'emerald'
+  | 'amber'
+  | 'rose'
+  | 'burgundy'
+  | 'navy'
+  | 'champagne'
+  | 'terracotta';
 export type StartupTab = 'all' | 'reading' | 'completed' | 'want';
 
 export interface UserPreferences {
   accent: AccentPaletteId;
+  progressColor: ProgressBarColorId;
   libraryName: string;
   defaultTab: StartupTab;
 }
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   accent: 'amber',
+  progressColor: 'auto',
   libraryName: '',
   defaultTab: 'all',
 };
@@ -29,11 +41,53 @@ export const ACCENT_PALETTES: {
   { id: 'navy', label: 'Blu Notte', swatch: '#4f78c4' },
 ];
 
+export const PROGRESS_BAR_COLORS: {
+  id: ProgressBarColorId;
+  label: string;
+  swatch: string;
+  isAuto?: boolean;
+  isCover?: boolean;
+}[] = [
+  {
+    id: 'auto',
+    label: 'Palette',
+    swatch: 'conic-gradient(from 45deg, #f59e0b, #e16582, #4aa56b, #4f78c4, #f59e0b)',
+    isAuto: true,
+  },
+  {
+    id: 'cover',
+    label: 'Copertina',
+    swatch: 'linear-gradient(135deg, #38bdf8 0%, #c084fc 50%, #fb7185 100%)',
+    isCover: true,
+  },
+  { id: 'emerald', label: 'Smeraldo', swatch: '#10b981' },
+  { id: 'amber', label: 'Ambra', swatch: '#f59e0b' },
+  { id: 'rose', label: 'Rosa', swatch: '#e16582' },
+  { id: 'burgundy', label: 'Borgogna', swatch: '#b83b5e' },
+  { id: 'navy', label: 'Blu', swatch: '#4f78c4' },
+  { id: 'champagne', label: 'Champagne', swatch: '#d6c7b2' },
+  { id: 'terracotta', label: 'Terracotta', swatch: '#cf7457' },
+];
+
 const STORAGE_KEY = 'bookshelf_user_prefs_v1';
 const SYNC_COOLDOWN_MS = 5 * 60 * 1000;
 
 function isValidAccent(v: unknown): v is AccentPaletteId {
   return v === 'amber' || v === 'rose' || v === 'sage' || v === 'burgundy' || v === 'navy';
+}
+
+function isValidProgressColor(v: unknown): v is ProgressBarColorId {
+  return (
+    v === 'auto' ||
+    v === 'cover' ||
+    v === 'emerald' ||
+    v === 'amber' ||
+    v === 'rose' ||
+    v === 'burgundy' ||
+    v === 'navy' ||
+    v === 'champagne' ||
+    v === 'terracotta'
+  );
 }
 
 function isValidTab(v: unknown): v is StartupTab {
@@ -45,6 +99,9 @@ function normalizePreferences(raw: unknown): UserPreferences {
   const r = raw as Record<string, unknown>;
   return {
     accent: isValidAccent(r.accent) ? r.accent : DEFAULT_USER_PREFERENCES.accent,
+    progressColor: isValidProgressColor(r.progressColor)
+      ? r.progressColor
+      : DEFAULT_USER_PREFERENCES.progressColor,
     libraryName: typeof r.libraryName === 'string' ? r.libraryName.slice(0, 40) : '',
     defaultTab: isValidTab(r.defaultTab) ? r.defaultTab : DEFAULT_USER_PREFERENCES.defaultTab,
   };
@@ -67,23 +124,28 @@ function saveLocalPreferences(prefs: UserPreferences) {
   }
 }
 
-function applyAccentToDom(accent: AccentPaletteId) {
+function applyAppearanceToDom(accent: AccentPaletteId, progressColor: ProgressBarColorId) {
   try {
     document.documentElement.setAttribute('data-accent', accent);
+    if (progressColor && progressColor !== 'auto') {
+      document.documentElement.setAttribute('data-progress-color', progressColor);
+    } else {
+      document.documentElement.removeAttribute('data-progress-color');
+    }
   } catch {
     // ignore
   }
 }
 
 /**
- * Preferenze personali dell'app (palette di accento, nome della libreria, scheda di avvio).
+ * Preferenze personali dell'app (palette di accento, colore barra avanzamento, nome della libreria, scheda di avvio).
  * Salvate in localStorage per avvio istantaneo a 0ms e sincronizzate nei metadati utente Supabase.
  */
 export function useUserPreferences() {
   const { user, authReady } = useAuth();
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     const initial = getStoredUserPreferences();
-    applyAccentToDom(initial.accent);
+    applyAppearanceToDom(initial.accent, initial.progressColor);
     return initial;
   });
 
@@ -93,7 +155,7 @@ export function useUserPreferences() {
 
   useEffect(() => {
     prefsRef.current = preferences;
-    applyAccentToDom(preferences.accent);
+    applyAppearanceToDom(preferences.accent, preferences.progressColor);
   }, [preferences]);
 
   const refreshFromRemote = useCallback(async (force = false) => {
@@ -107,7 +169,7 @@ export function useUserPreferences() {
       const normalized = normalizePreferences(remote);
       prefsRef.current = normalized;
       saveLocalPreferences(normalized);
-      applyAccentToDom(normalized.accent);
+      applyAppearanceToDom(normalized.accent, normalized.progressColor);
       setPreferences(normalized);
     } catch {
       // ignore network errors
@@ -120,7 +182,7 @@ export function useUserPreferences() {
       const normalized = normalizePreferences(metaPrefs);
       prefsRef.current = normalized;
       saveLocalPreferences(normalized);
-      applyAccentToDom(normalized.accent);
+      applyAppearanceToDom(normalized.accent, normalized.progressColor);
       setPreferences(normalized);
     }
   }, [user]);
@@ -140,7 +202,7 @@ export function useUserPreferences() {
     const next = normalizePreferences({ ...prefsRef.current, ...patch });
     prefsRef.current = next;
     saveLocalPreferences(next);
-    applyAccentToDom(next.accent);
+    applyAppearanceToDom(next.accent, next.progressColor);
     setPreferences(next);
 
     if (debounceRef.current) window.clearTimeout(debounceRef.current);

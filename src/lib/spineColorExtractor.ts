@@ -434,3 +434,76 @@ export function extractSpinePaletteFromCoverUrl(
   return promise;
 }
 
+export interface CoverProgressColors {
+  trackBg: string;
+  fillGradient: string;
+  glowShadow: string;
+}
+
+function hexToRgb(hex: string): [number, number, number] | null {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+  const num = parseInt(clean, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+/**
+ * Trasforma la palette estratta dalla copertina in colori calibrati per la barra di avanzamento:
+ * - se lo sfondo è quasi nero/bianco/grigio neutro, ripiega sull'eventuale colore d'accento (banda o testo);
+ * - normalizza saturazione e luminosità così la barra è sempre ben leggibile sia su tema scuro che chiaro.
+ */
+export function buildCoverProgressColors(
+  palette: ExtractedSpinePalette,
+  isLightTheme: boolean
+): CoverProgressColors | null {
+  const candidates = [palette.baseColor, palette.twoToneCap, palette.textColor].filter(
+    (c): c is string => typeof c === 'string' && c.startsWith('#')
+  );
+
+  let chosenHsl: [number, number, number] | null = null;
+  for (const hex of candidates) {
+    const rgb = hexToRgb(hex);
+    if (!rgb) continue;
+    const hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    if (!chosenHsl) {
+      chosenHsl = hsl;
+    }
+    // Se il colore principale è già cromatico lo teniamo; se è acromatico (nero/bianco/grigio)
+    // preferiamo il primo candidato secondario dotato di saturazione reale.
+    if (hsl[1] >= 0.16) {
+      chosenHsl = hsl;
+      break;
+    }
+  }
+
+  if (!chosenHsl) return null;
+  const [h, rawS, rawL] = chosenHsl;
+  const isNeutral = rawS < 0.09;
+
+  if (isLightTheme) {
+    const s = isNeutral ? 0.08 : Math.min(0.74, Math.max(0.36, rawS * 1.05));
+    const fromL = isNeutral ? 0.34 : Math.min(0.46, Math.max(0.3, rawL * 0.85));
+    const toL = Math.min(0.6, fromL + 0.13);
+    const [fr, fg, fb] = hslToRgb(h, s, fromL);
+    const [tr, tg, tb] = hslToRgb(h, s, toL);
+    const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.24, s * 0.35), 0.9);
+    return {
+      trackBg: rgbToHex(kr, kg, kb),
+      fillGradient: `linear-gradient(90deg, ${rgbToHex(fr, fg, fb)} 0%, ${rgbToHex(tr, tg, tb)} 100%)`,
+      glowShadow: `0 0 8px 1px rgba(${fr}, ${fg}, ${fb}, 0.26)`,
+    };
+  }
+
+  const s = isNeutral ? 0.1 : Math.min(0.78, Math.max(0.38, rawS * 1.1));
+  const fromL = isNeutral ? 0.56 : Math.min(0.54, Math.max(0.38, rawL));
+  const toL = Math.min(0.74, fromL + 0.15);
+  const [fr, fg, fb] = hslToRgb(h, s, fromL);
+  const [tr, tg, tb] = hslToRgb(h, s, toL);
+  const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.2, s * 0.28), 0.16);
+  return {
+    trackBg: rgbToHex(kr, kg, kb),
+    fillGradient: `linear-gradient(90deg, ${rgbToHex(fr, fg, fb)} 0%, ${rgbToHex(tr, tg, tb)} 100%)`,
+    glowShadow: `0 0 10px 1px rgba(${tr}, ${tg}, ${tb}, 0.38)`,
+  };
+}
+
