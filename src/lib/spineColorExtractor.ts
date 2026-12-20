@@ -438,6 +438,8 @@ export interface CoverProgressColors {
   trackBg: string;
   fillGradient: string;
   glowShadow: string;
+  /** Variabili CSS pronte da applicare al contenitore `.progress-box` per armonizzare l'intero box lettura */
+  boxVars: Record<string, string>;
 }
 
 function hexToRgb(hex: string): [number, number, number] | null {
@@ -448,9 +450,10 @@ function hexToRgb(hex: string): [number, number, number] | null {
 }
 
 /**
- * Trasforma la palette estratta dalla copertina in colori calibrati per la barra di avanzamento:
+ * Trasforma la palette estratta dalla copertina in colori calibrati per l'intero box di avanzamento:
  * - se lo sfondo è quasi nero/bianco/grigio neutro, ripiega sull'eventuale colore d'accento (banda o testo);
- * - normalizza saturazione e luminosità così la barra è sempre ben leggibile sia su tema scuro che chiaro.
+ * - normalizza saturazione e luminosità così barra, testo, bordo e pulsanti restano sempre leggibili
+ *   sia in tema scuro che in tema chiaro.
  */
 export function buildCoverProgressColors(
   palette: ExtractedSpinePalette,
@@ -486,24 +489,72 @@ export function buildCoverProgressColors(
     const toL = Math.min(0.6, fromL + 0.13);
     const [fr, fg, fb] = hslToRgb(h, s, fromL);
     const [tr, tg, tb] = hslToRgb(h, s, toL);
-    const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.24, s * 0.35), 0.9);
+    const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.24, s * 0.35), 0.89);
+    const [br, bg, bb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.42, s * 0.6), 0.965);
+    const [ir, ig, ib] = hslToRgb(h, isNeutral ? 0.1 : Math.min(0.75, Math.max(0.42, s)), 0.3);
+
+    const fromHex = rgbToHex(fr, fg, fb);
+    const toHex = rgbToHex(tr, tg, tb);
+    const trackHex = rgbToHex(kr, kg, kb);
+    const inkHex = rgbToHex(ir, ig, ib);
+    const glow = `rgba(${fr}, ${fg}, ${fb}, 0.26)`;
+    const confirmInk = getRelativeLuminance(fr, fg, fb) > 0.36 ? '#0c0a09' : '#ffffff';
+
     return {
-      trackBg: rgbToHex(kr, kg, kb),
-      fillGradient: `linear-gradient(90deg, ${rgbToHex(fr, fg, fb)} 0%, ${rgbToHex(tr, tg, tb)} 100%)`,
-      glowShadow: `0 0 8px 1px rgba(${fr}, ${fg}, ${fb}, 0.26)`,
+      trackBg: trackHex,
+      fillGradient: `linear-gradient(90deg, ${fromHex} 0%, ${toHex} 100%)`,
+      glowShadow: `0 0 8px 1px ${glow}`,
+      boxVars: {
+        '--progress-bar-from': fromHex,
+        '--progress-bar-to': toHex,
+        '--progress-bar-glow': glow,
+        '--progress-bar-track-light': trackHex,
+        '--progress-box-bg-light': `rgba(${br}, ${bg}, ${bb}, 0.94)`,
+        '--progress-box-border': `rgba(${fr}, ${fg}, ${fb}, 0.34)`,
+        '--progress-box-ink-light': inkHex,
+        '--progress-box-chip-bg': `rgba(${fr}, ${fg}, ${fb}, 0.12)`,
+        '--progress-box-chip-border': `rgba(${fr}, ${fg}, ${fb}, 0.34)`,
+        '--progress-box-focus': fromHex,
+        '--progress-box-confirm-ink': confirmInk,
+        '--progress-card-tint-light': `rgba(${br}, ${bg}, ${bb}, 0.72)`,
+      },
     };
   }
 
   const s = isNeutral ? 0.1 : Math.min(0.78, Math.max(0.38, rawS * 1.1));
-  const fromL = isNeutral ? 0.56 : Math.min(0.54, Math.max(0.38, rawL));
+  const fromL = isNeutral ? 0.54 : Math.min(0.54, Math.max(0.38, rawL));
   const toL = Math.min(0.74, fromL + 0.15);
   const [fr, fg, fb] = hslToRgb(h, s, fromL);
   const [tr, tg, tb] = hslToRgb(h, s, toL);
-  const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.2, s * 0.28), 0.16);
+  const [kr, kg, kb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.22, s * 0.3), 0.16);
+  const [br, bg, bb] = hslToRgb(h, isNeutral ? 0.06 : Math.min(0.35, s * 0.45), 0.09);
+  const [ir, ig, ib] = hslToRgb(h, isNeutral ? 0.1 : Math.min(0.8, Math.max(0.48, s)), 0.78);
+
+  const fromHex = rgbToHex(fr, fg, fb);
+  const toHex = rgbToHex(tr, tg, tb);
+  const trackHex = rgbToHex(kr, kg, kb);
+  const inkHex = rgbToHex(ir, ig, ib);
+  const glow = `rgba(${tr}, ${tg}, ${tb}, 0.38)`;
+  const confirmInk = getRelativeLuminance(tr, tg, tb) > 0.32 ? '#0c0a09' : '#ffffff';
+
   return {
-    trackBg: rgbToHex(kr, kg, kb),
-    fillGradient: `linear-gradient(90deg, ${rgbToHex(fr, fg, fb)} 0%, ${rgbToHex(tr, tg, tb)} 100%)`,
-    glowShadow: `0 0 10px 1px rgba(${tr}, ${tg}, ${tb}, 0.38)`,
+    trackBg: trackHex,
+    fillGradient: `linear-gradient(90deg, ${fromHex} 0%, ${toHex} 100%)`,
+    glowShadow: `0 0 10px 1px ${glow}`,
+    boxVars: {
+      '--progress-bar-from': fromHex,
+      '--progress-bar-to': toHex,
+      '--progress-bar-glow': glow,
+      '--progress-bar-track': trackHex,
+      '--progress-box-bg': `rgba(${br}, ${bg}, ${bb}, 0.72)`,
+      '--progress-box-border': `rgba(${tr}, ${tg}, ${tb}, 0.32)`,
+      '--progress-box-ink': inkHex,
+      '--progress-box-chip-bg': `rgba(${fr}, ${fg}, ${fb}, 0.2)`,
+      '--progress-box-chip-border': `rgba(${tr}, ${tg}, ${tb}, 0.36)`,
+      '--progress-box-focus': toHex,
+      '--progress-box-confirm-ink': confirmInk,
+      '--progress-card-tint': `rgba(${fr}, ${fg}, ${fb}, 0.16)`,
+    },
   };
 }
 

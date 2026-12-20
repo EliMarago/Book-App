@@ -410,18 +410,18 @@ export function ProfileSettingsModal({
               </div>
             </div>
 
-            {/* Colore indipendente solo per la barra di avanzamento lettura */}
+            {/* Colore indipendente per il box di avanzamento lettura */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-stone-200 light:text-stone-800">
-                  Colore barra di avanzamento
+                  Colore box lettura
                 </span>
                 <span className="text-[11px] text-stone-400 light:text-stone-500">
                   {preferences.progressColor === 'auto'
                     ? 'Segue la palette'
                     : preferences.progressColor === 'cover'
                       ? 'Colore della copertina'
-                      : 'Solo barra'}
+                      : 'Personalizzato'}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -441,7 +441,7 @@ export function ProfileSettingsModal({
                         opt.isAuto
                           ? 'Segue automaticamente il colore della palette'
                           : opt.isCover
-                            ? 'Adatta ogni barra al colore della copertina del libro'
+                            ? 'Adatta l’intero box lettura al colore della copertina del libro'
                             : opt.label
                       }
                     >
@@ -456,15 +456,19 @@ export function ProfileSettingsModal({
                   );
                 })}
               </div>
-              {/* Anteprima dal vivo della barra di avanzamento */}
-              <div className="rounded-xl px-3 py-2 bg-stone-900/75 light:bg-white border border-stone-800/80 light:border-stone-200/80">
-                {preferences.progressColor === 'cover' ? (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] text-stone-400 light:text-stone-600">
-                      <span>Ogni libro usa la propria copertina</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="w-full h-2 rounded-full bg-stone-800 light:bg-stone-200 overflow-hidden">
+              {/* Anteprima dal vivo del box di avanzamento */}
+              {preferences.progressColor === 'cover' ? (
+                <div className="rounded-xl px-3 py-2 bg-stone-900/75 light:bg-white border border-stone-800/80 light:border-stone-200/80 space-y-1.5">
+                  <div className="text-[11px] text-stone-400 light:text-stone-600">
+                    Ogni libro adatta barra, bordo e pulsanti alla propria copertina
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-lg px-2 py-1.5 border border-[#f28ba3]/35 bg-[#180e12]/70 light:bg-[#fef2f5]">
+                      <div className="flex items-center justify-between text-[10px] font-semibold text-[#f9a8b8] light:text-[#be185d] mb-1">
+                        <span>Pag. 210</span>
+                        <span>72%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-stone-800 light:bg-[#f3e1e6] overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
@@ -473,7 +477,13 @@ export function ProfileSettingsModal({
                           }}
                         />
                       </div>
-                      <div className="w-full h-2 rounded-full bg-stone-800 light:bg-stone-200 overflow-hidden">
+                    </div>
+                    <div className="rounded-lg px-2 py-1.5 border border-[#64c2be]/35 bg-[#0d191a]/70 light:bg-[#effaf9]">
+                      <div className="flex items-center justify-between text-[10px] font-semibold text-[#7dd8d4] light:text-[#115e59] mb-1">
+                        <span>Pag. 144</span>
+                        <span>48%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-stone-800 light:bg-[#dcefeb] overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
@@ -484,21 +494,35 @@ export function ProfileSettingsModal({
                       </div>
                     </div>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between text-[11px] text-stone-400 light:text-stone-600 mb-1.5">
-                      <span>Anteprima barra</span>
-                      <span className="font-semibold tabular-nums text-stone-200 light:text-stone-800">64%</span>
-                    </div>
-                    <div className="w-full accent-progress-track h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className="accent-progress-fill accent-progress-fill-active h-full rounded-full transition-all duration-300"
-                        style={{ width: '64%' }}
-                      />
-                    </div>
-                  </>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="rounded-xl px-3 py-2.5 border progress-card-highlight transition-all">
+                  <div className="flex items-end justify-between gap-2 mb-1.5">
+                    <span className="text-lg font-bold leading-none tracking-tight tabular-nums progress-box-ink">
+                      64%
+                    </span>
+                    <span className="text-[11px] text-stone-400 light:text-stone-600 tabular-nums">
+                      Pag. 218 di 340
+                    </span>
+                  </div>
+                  <div className="w-full accent-progress-track h-1.5 rounded-full overflow-hidden mb-2.5">
+                    <div
+                      className="accent-progress-fill h-full rounded-full transition-all duration-300"
+                      style={{ width: '64%' }}
+                    />
+                  </div>
+                  <div className="progress-seg inline-flex rounded-full overflow-hidden">
+                    {[10, 25, 50].map((n) => (
+                      <span
+                        key={n}
+                        className="progress-seg-btn text-[10px] font-semibold px-2.5 py-0.5 tabular-nums"
+                      >
+                        +{n}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Nome personalizzato della libreria */}

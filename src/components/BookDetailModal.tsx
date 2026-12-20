@@ -864,17 +864,20 @@ export function BookDetailModal({
 
             {/* 1. SEZIONE AVANZAMENTO RAPIDO SE IN LETTURA */}
             {book.status === 'reading' && (
-              <div className="bg-amber-500/10 light:bg-amber-50/80 border border-amber-500/25 light:border-amber-300/80 rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-xs transition-all">
+              <div
+                className="progress-box rounded-2xl p-3.5 sm:p-4 space-y-2.5 shadow-xs transition-all"
+                style={coverProgressColors?.boxVars}
+              >
                 {editingProgress ? (
                   /* MODALITÀ MODIFICA MANUALE DELLE PAGINE */
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <div className="flex items-center gap-1.5 font-semibold text-amber-300 light:text-amber-800">
-                        <Flame size={14} className="text-amber-400 light:text-amber-600 shrink-0" />
+                      <div className="flex items-center gap-1.5 font-semibold progress-box-ink">
+                        <Flame size={14} className="progress-box-ink shrink-0" />
                         <span>Modifica pagina letta</span>
                       </div>
                       {previewPercent !== null && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-500/25 light:bg-amber-200/80 text-amber-300 light:text-amber-900 border border-amber-500/40 light:border-amber-300 tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-black progress-box-badge tabular-nums">
                           {previewPercent}% completato
                         </span>
                       )}
@@ -902,7 +905,7 @@ export function BookDetailModal({
                             }}
                             autoFocus
                             placeholder="0"
-                            className="w-28 px-3 py-1.5 bg-stone-900 light:bg-white border-2 border-amber-500 rounded-xl text-base sm:text-sm font-bold text-stone-100 light:text-stone-900 outline-none focus:ring-2 focus:ring-amber-400/50 tabular-nums shadow-inner"
+                            className="w-28 px-3 py-1.5 bg-stone-900 light:bg-white border-2 progress-box-input rounded-xl text-base sm:text-sm font-bold text-stone-100 light:text-stone-900 outline-none tabular-nums shadow-inner"
                           />
                           {book.pages && book.pages > 0 && (
                             <span className="text-xs text-stone-400 light:text-stone-600 font-medium">
@@ -936,15 +939,11 @@ export function BookDetailModal({
 
                       {/* Barra di anteprima reattiva durante la digitazione */}
                       {book.pages && book.pages > 0 && (
-                        <div
-                          className="w-full accent-progress-track h-2 rounded-full overflow-hidden"
-                          style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
-                        >
+                        <div className="w-full accent-progress-track h-2 rounded-full overflow-hidden">
                           <div
                             className="accent-progress-fill h-full rounded-full transition-all duration-150"
                             style={{
                               width: `${previewPercent !== null ? previewPercent : 0}%`,
-                              ...(coverProgressColors ? { backgroundImage: coverProgressColors.fillGradient } : {}),
                             }}
                           />
                         </div>
@@ -956,13 +955,13 @@ export function BookDetailModal({
                   <>
                     <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
                       <div className="flex flex-col gap-0.5">
-                        <div className="flex items-center gap-1.5 font-semibold text-amber-300 light:text-amber-800">
-                          <Flame size={14} className="text-amber-400 light:text-amber-600 shrink-0" />
+                        <div className="flex items-center gap-1.5 font-semibold progress-box-ink">
+                          <Flame size={14} className="progress-box-ink shrink-0" />
                           <span>Progresso di lettura</span>
                         </div>
                         {readingDuration && (
-                          <div className="flex items-center gap-1 text-[11px] font-medium text-amber-300/85 light:text-amber-800/85">
-                            <Clock size={11} className="text-amber-400 light:text-amber-600 shrink-0" />
+                          <div className="flex items-center gap-1 text-[11px] font-medium progress-box-ink opacity-85">
+                            <Clock size={11} className="progress-box-ink shrink-0" />
                             <span>{readingDuration}</span>
                             {readingStartDateFormatted && (
                               <span className="opacity-75">({readingStartDateFormatted})</span>
@@ -978,19 +977,19 @@ export function BookDetailModal({
                             setProgressInput(book.read_pages ? String(book.read_pages) : '');
                             setEditingProgress(true);
                           }}
-                          className="group flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-900/80 light:bg-white border border-amber-500/30 light:border-amber-300/80 hover:border-amber-400 text-stone-200 light:text-stone-800 transition-all cursor-pointer shadow-xs active:scale-95"
+                          className="group flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-900/80 light:bg-white border progress-box-divider text-stone-200 light:text-stone-800 transition-all cursor-pointer shadow-xs active:scale-95"
                           title="Clicca per inserire la pagina esatta"
                         >
-                          <span className="font-bold tabular-nums text-xs text-amber-300 light:text-amber-900">
+                          <span className="font-bold tabular-nums text-xs progress-box-ink">
                             Pag. {book.read_pages || 0}
                             {book.pages ? ` di ${book.pages}` : ''}
                           </span>
                           {readingPercent !== null && (
-                            <span className="px-1.5 py-0.2 rounded-full text-[11px] font-black bg-amber-500/20 light:bg-amber-100 text-amber-300 light:text-amber-800 tabular-nums">
+                            <span className="px-1.5 py-0.2 rounded-full text-[11px] font-black progress-box-badge tabular-nums">
                               {readingPercent}%
                             </span>
                           )}
-                          <Pencil size={11} className="text-stone-400 group-hover:text-amber-400 transition-colors shrink-0 ml-0.5" />
+                          <Pencil size={11} className="progress-box-ink opacity-70 group-hover:opacity-100 transition-opacity shrink-0 ml-0.5" />
                         </button>
                       </div>
                     </div>
@@ -1003,22 +1002,12 @@ export function BookDetailModal({
                           setEditingProgress(true);
                         }}
                         className="w-full accent-progress-track h-2.5 rounded-full cursor-pointer group overflow-hidden"
-                        style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
                         title="Clicca per modificare la pagina"
                       >
                         <div
                           className={`accent-progress-fill h-full rounded-full transition-all duration-300 group-hover:brightness-110 ${readingPercent && readingPercent > 0 ? 'accent-progress-fill-active' : ''}`}
                           style={{
                             width: `${readingPercent !== null ? readingPercent : 0}%`,
-                            ...(coverProgressColors
-                              ? {
-                                  backgroundImage: coverProgressColors.fillGradient,
-                                  boxShadow:
-                                    readingPercent && readingPercent > 0
-                                      ? coverProgressColors.glowShadow
-                                      : 'none',
-                                }
-                              : {}),
                           }}
                         />
                       </div>
@@ -1033,7 +1022,7 @@ export function BookDetailModal({
                             key={num}
                             type="button"
                             onClick={() => handleQuickAddPages(num)}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 light:text-amber-800 font-bold border border-amber-500/30 cursor-pointer active:scale-95 tabular-nums transition-colors"
+                            className="text-xs px-2.5 py-1 rounded-lg progress-box-chip font-bold cursor-pointer active:scale-95 tabular-nums transition-all"
                             title={`Aggiungi ${num} pagine lette`}
                           >
                             +{num}

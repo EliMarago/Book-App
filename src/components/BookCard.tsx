@@ -1,5 +1,8 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
+  MoreHorizontal,
+  X,
   Trash2,
   Loader2,
   StickyNote,
@@ -71,6 +74,25 @@ function BookCardComponent({
     book.read_pages !== undefined && book.read_pages !== null ? String(book.read_pages) : ''
   );
   const [savingProgress, setSavingProgress] = useState(false);
+
+  // Menu "⋯" (Modifica / Elimina) della scheda In lettura
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (book.read_pages !== undefined && book.read_pages !== null) {
@@ -328,58 +350,119 @@ function BookCardComponent({
     }
   };
 
-  const renderBottomBar = () => (
-    <>
-      {/* Azioni (Scheda + Note), stile soft senza bordi pesanti */}
-      <div className="inline-flex items-center gap-1.5 shrink-0">
+  const renderBottomBar = () =>
+    book.status === 'reading' ? (
+      /* In lettura: Scheda e Note come link discreti, senza pillole */
+      <div className="flex items-center gap-4 text-xs font-medium">
         {onInspect && (
           <button
             type="button"
             onClick={() => onInspect(book)}
-            aria-label="Apri Scheda Libro e trama"
-            className="relative before:absolute before:-inset-2 shrink-0 h-7 w-7 lg:h-8 lg:w-8 inline-flex items-center justify-center rounded-full bg-stone-800/75 light:bg-stone-100 accent-ink hover:bg-stone-750 light:hover:bg-stone-200/80 transition-all cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 py-1 text-stone-400 light:text-stone-600 hover:text-stone-100 light:hover:text-stone-900 transition-colors cursor-pointer"
             title="Apri Scheda Libro e trama"
           >
             <BookOpen size={13} className="shrink-0" />
+            <span>Scheda</span>
           </button>
         )}
-
         <button
           type="button"
           onClick={() => setShowNotesModal(true)}
-          className={`relative before:absolute before:-inset-y-2 shrink-0 h-7 lg:h-8 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 lg:px-3 rounded-full transition-all cursor-pointer whitespace-nowrap active:scale-95 ${displayCount > 0
-              ? 'accent-badge border'
-              : 'bg-stone-800/75 light:bg-stone-100 text-stone-300 light:text-stone-700 hover:bg-stone-750 light:hover:bg-stone-200/80'
-            } ${showNotesModal ? 'ring-1 ring-amber-500/40 light:ring-amber-400' : ''}`}
+          className={`inline-flex items-center gap-1.5 py-1 transition-colors cursor-pointer whitespace-nowrap ${displayCount > 0
+              ? 'progress-box-ink hover:opacity-80'
+              : 'text-stone-400 light:text-stone-600 hover:text-stone-100 light:hover:text-stone-900'
+            }`}
           title={
             displayCount > 0
               ? `${displayCount} ${displayCount === 1 ? 'nota' : 'note'} (clicca per visualizzare o scrivere)`
               : 'Note (clicca per scrivere citazioni o riflessioni)'
           }
         >
-          <StickyNote size={12} className={`shrink-0 ${displayCount > 0 ? 'accent-ink' : 'text-stone-400 light:text-stone-500'}`} />
+          <StickyNote size={13} className="shrink-0" />
           <span>
-            {displayCount === 0
-              ? 'Note'
-              : displayCount === 1
-                ? '1 nota'
-                : `${displayCount} note`}
+            {displayCount === 0 ? 'Note' : displayCount === 1 ? '1 nota' : `${displayCount} note`}
           </span>
         </button>
       </div>
-    </>
-  );
+    ) : (
+      <>
+        {/* Azioni (Scheda + Note), stile soft senza bordi pesanti */}
+        <div className="inline-flex items-center gap-1.5 shrink-0">
+          {onInspect && (
+            <button
+              type="button"
+              onClick={() => onInspect(book)}
+              aria-label="Apri Scheda Libro e trama"
+              className="relative before:absolute before:-inset-2 shrink-0 h-7 w-7 lg:h-8 lg:w-8 inline-flex items-center justify-center rounded-full bg-stone-800/75 light:bg-stone-100 accent-ink hover:bg-stone-750 light:hover:bg-stone-200/80 transition-all cursor-pointer active:scale-95"
+              title="Apri Scheda Libro e trama"
+            >
+              <BookOpen size={13} className="shrink-0" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowNotesModal(true)}
+            className={`relative before:absolute before:-inset-y-2 shrink-0 h-7 lg:h-8 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 lg:px-3 rounded-full transition-all cursor-pointer whitespace-nowrap active:scale-95 ${displayCount > 0
+              ? 'accent-badge border'
+              : 'bg-stone-800/75 light:bg-stone-100 text-stone-300 light:text-stone-700 hover:bg-stone-750 light:hover:bg-stone-200/80'
+              } ${showNotesModal ? 'ring-1 ring-amber-500/40 light:ring-amber-400' : ''}`}
+            title={
+              displayCount > 0
+                ? `${displayCount} ${displayCount === 1 ? 'nota' : 'note'} (clicca per visualizzare o scrivere)`
+                : 'Note (clicca per scrivere citazioni o riflessioni)'
+            }
+          >
+            <StickyNote size={12} className={`shrink-0 ${displayCount > 0 ? 'accent-ink' : 'text-stone-400 light:text-stone-500'}`} />
+            <span>
+              {displayCount === 0
+                ? 'Note'
+                : displayCount === 1
+                  ? '1 nota'
+                  : `${displayCount} note`}
+            </span>
+          </button>
+        </div>
+      </>
+    );
+
+  const progressPercent =
+    book.pages && book.pages > 0
+      ? Math.min(100, Math.max(0, Math.round(((book.read_pages || 0) / book.pages) * 100)))
+      : null;
+
+  const editingPercent =
+    book.pages && book.pages > 0
+      ? Math.min(
+          100,
+          Math.max(0, Math.round(((parseInt(progressInput.trim(), 10) || 0) / book.pages) * 100))
+        )
+      : null;
+
+  const openProgressEditor = () => {
+    setProgressInput(book.read_pages ? String(book.read_pages) : '');
+    setEditingProgress(true);
+  };
+
+  const finishButtonClass =
+    'inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 light:text-emerald-800 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 border border-emerald-500/35 light:border-emerald-300 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer active:scale-95 shrink-0';
 
   const renderProgressWidget = () => (
-    <div className="p-3 rounded-xl bg-stone-950/60 light:bg-amber-50/90 border border-amber-500/30 light:border-amber-300/90 transition-all">
+    <div>
       {editingProgress ? (
-        <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center gap-1.5 flex-nowrap min-w-0">
-            <span className="text-[11px] text-stone-400 light:text-stone-600 font-medium shrink-0">
-              Pag.
-            </span>
+        /* Inserimento manuale della pagina con conferma compatta (✓ / ×) e barra reattiva dal vivo */
+        <div className="space-y-2.5" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-2 min-w-0">
+            <label
+              htmlFor={`progress-input-${book.id}`}
+              className="text-xs font-medium text-stone-400 light:text-stone-600 shrink-0"
+            >
+              Pagina
+            </label>
             <input
+              id={`progress-input-${book.id}`}
               type="number"
+              inputMode="numeric"
               min="0"
               max={book.pages ? book.pages : undefined}
               value={progressInput}
@@ -389,120 +472,126 @@ function BookCardComponent({
                 if (e.key === 'Escape') setEditingProgress(false);
               }}
               autoFocus
-              className="w-16 px-1.5 py-0.5 bg-stone-900 light:bg-white border border-amber-500/50 rounded text-base sm:text-xs text-stone-100 light:text-stone-900 outline-none focus:ring-1 focus:ring-amber-500"
+              className="w-16 px-2.5 py-1 bg-stone-900/90 light:bg-white border progress-box-input rounded-lg text-base sm:text-xs font-semibold text-center tabular-nums text-stone-100 light:text-stone-900 outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               placeholder="0"
             />
             {book.pages && book.pages > 0 && (
-              <span className="text-[11px] text-stone-500 light:text-stone-500 font-medium truncate">
-                / {book.pages}
+              <span className="text-xs text-stone-500 light:text-stone-500 tabular-nums truncate">
+                di {book.pages}
               </span>
             )}
-            <button
-              onClick={handleSaveProgress}
-              disabled={savingProgress}
-              className="text-[11px] sm:text-xs px-2 py-0.5 btn-amber text-stone-950 font-semibold rounded-lg cursor-pointer transition-colors shrink-0 active:scale-95"
-            >
-              {savingProgress ? <Loader2 size={11} className="animate-spin" /> : 'Salva'}
-            </button>
-            <button
-              onClick={() => {
-                setProgressInput(book.read_pages ? String(book.read_pages) : '');
-                setEditingProgress(false);
-              }}
-              className="text-xs px-1 text-stone-400 hover:text-stone-200 light:hover:text-stone-800 cursor-pointer shrink-0"
-              title="Annulla"
-            >
-              ✕
-            </button>
+            <div className="ml-auto flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleSaveProgress}
+                disabled={savingProgress}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-full progress-box-confirm transition-all cursor-pointer active:scale-90 disabled:opacity-50"
+                aria-label="Salva pagina"
+                title="Salva pagina"
+              >
+                {savingProgress ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Check size={15} strokeWidth={2.8} />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProgressInput(book.read_pages ? String(book.read_pages) : '');
+                  setEditingProgress(false);
+                }}
+                className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-stone-800/75 light:bg-stone-100 text-stone-400 light:text-stone-600 hover:text-stone-100 light:hover:text-stone-900 hover:bg-stone-700/80 light:hover:bg-stone-200 transition-colors cursor-pointer active:scale-90"
+                aria-label="Annulla"
+                title="Annulla"
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-amber-500/15 light:border-amber-200/60">
-            <span className="text-[11px] text-stone-400 light:text-stone-500">
-              Tutto letto?
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowFinishDialog(true)}
-              className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400 light:text-emerald-700 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 border border-emerald-500/30 light:border-emerald-300 px-3 py-1.5 rounded-md cursor-pointer transition-colors active:scale-95"
-              title="Ho finito di leggere tutto il libro! Segna come Completato"
-            >
-              <CheckCircle2 size={11} />
-              <span>Finito</span>
-            </button>
-          </div>
+          {editingPercent !== null && (
+            <div className="w-full accent-progress-track h-1.5 rounded-full overflow-hidden">
+              <div
+                className="accent-progress-fill h-full rounded-full transition-[width] duration-150 ease-out"
+                style={{ width: `${editingPercent}%` }}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <div>
-          <div
-            onClick={() => {
-              setProgressInput(book.read_pages ? String(book.read_pages) : '');
-              setEditingProgress(true);
-            }}
-            className="cursor-pointer group/progress"
-            title="Clicca per aggiornare la pagina letta"
-          >
-            <div className="flex items-center justify-between text-xs mb-1.5 gap-1">
-              <span className="text-amber-300 light:text-amber-800 font-medium flex items-center gap-1.5 truncate">
-                <Flame size={13} className="text-amber-400 light:text-amber-600 shrink-0" />
-                <span className="truncate">
-                  {book.read_pages && book.read_pages > 0
-                    ? `Pag. ${book.read_pages}${book.pages ? ` di ${book.pages}` : ''}`
-                    : book.pages
-                      ? `Inizia (${book.pages} pag.)`
-                      : 'Imposta pagina letta'}
-                </span>
-              </span>
-              <span className="text-amber-300 light:text-amber-800 text-xs font-bold shrink-0 inline-flex items-center gap-1 tabular-nums">
-                <span>
-                  {book.pages && book.pages > 0
-                    ? `${Math.min(100, Math.round(((book.read_pages || 0) / book.pages) * 100))}%`
-                    : 'Modifica'}
-                </span>
-                <Pencil size={11} className="opacity-75 group-hover/progress:opacity-100" />
-              </span>
-            </div>
-            {book.pages && book.pages > 0 && (
-              <div
-                className="w-full accent-progress-track h-2.5 rounded-full mb-3 overflow-hidden"
-                style={coverProgressColors ? { backgroundColor: coverProgressColors.trackBg } : undefined}
+          {/* Percentuale grande + pagina corrente modificabile a mano */}
+          <div className="flex items-end justify-between gap-3 mb-2">
+            {progressPercent !== null ? (
+              <button
+                type="button"
+                onClick={openProgressEditor}
+                className="text-[26px] font-bold leading-none tracking-tight tabular-nums progress-box-ink cursor-pointer"
+                title="Aggiorna la pagina letta"
               >
-                <div
-                  className={`accent-progress-fill h-full rounded-full transition-all duration-300 ${(book.read_pages || 0) > 0 ? 'accent-progress-fill-active' : ''}`}
-                  style={{
-                    width: `${Math.min(100, Math.max(0, ((book.read_pages || 0) / book.pages) * 100))}%`,
-                    ...(coverProgressColors
-                      ? {
-                          backgroundImage: coverProgressColors.fillGradient,
-                          boxShadow: (book.read_pages || 0) > 0 ? coverProgressColors.glowShadow : 'none',
-                        }
-                      : {}),
-                  }}
-                />
-              </div>
+                {progressPercent}%
+              </button>
+            ) : (
+              <span />
             )}
+            <button
+              type="button"
+              onClick={openProgressEditor}
+              className="group/edit inline-flex items-center gap-1.5 -mr-1.5 px-1.5 py-1 rounded-md text-xs font-medium tabular-nums text-stone-400 light:text-stone-600 hover:text-stone-100 light:hover:text-stone-900 hover:bg-stone-700/30 light:hover:bg-stone-100 transition-colors cursor-pointer"
+              title="Inserisci a mano la pagina a cui sei arrivato"
+            >
+              <span>
+                {book.read_pages && book.read_pages > 0
+                  ? `Pag. ${book.read_pages}${book.pages ? ` di ${book.pages}` : ''}`
+                  : book.pages
+                    ? `Inizia · ${book.pages} pag.`
+                    : 'Imposta pagina letta'}
+              </span>
+              <Pencil size={12} className="progress-box-ink shrink-0 opacity-80 group-hover/edit:opacity-100" />
+            </button>
           </div>
 
-          {/* Avanzamento rapido (+10 / +25 / +50) + tasto Finito su una sola riga ben visibile */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {[10, 25, 50].map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleQuickAddPages(n);
-                }}
-                disabled={
-                  savingProgress ||
-                  Boolean(book.pages && book.pages > 0 && (book.read_pages || 0) >= book.pages)
-                }
-                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 light:bg-white border border-amber-500/35 light:border-amber-300 text-amber-200 light:text-amber-900 hover:bg-amber-500/25 light:hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer active:scale-95 tabular-nums"
-                title={`Aggiungi ${n} pagine lette`}
-              >
-                +{n}
-              </button>
-            ))}
-            {savingProgress && <Loader2 size={13} className="animate-spin text-amber-400" />}
+          {progressPercent !== null && (
+            <div
+              onClick={openProgressEditor}
+              className="w-full accent-progress-track h-1.5 rounded-full overflow-hidden cursor-pointer"
+              title="Clicca per aggiornare la pagina letta"
+            >
+              <div
+                className="accent-progress-fill h-full rounded-full transition-[width] duration-300 ease-out"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          )}
+
+          {/* Avanzamento rapido in un'unica pillola segmentata + Finito */}
+          <div className="flex items-center gap-2 mt-3">
+            <div
+              className="progress-seg inline-flex rounded-full overflow-hidden"
+              role="group"
+              aria-label="Aggiungi pagine lette"
+            >
+              {[10, 25, 50].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleQuickAddPages(n);
+                  }}
+                  disabled={
+                    savingProgress ||
+                    Boolean(book.pages && book.pages > 0 && (book.read_pages || 0) >= book.pages)
+                  }
+                  className="progress-seg-btn px-3 sm:px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  title={`Aggiungi ${n} pagine lette`}
+                >
+                  +{n}
+                </button>
+              ))}
+            </div>
+            {savingProgress && <Loader2 size={14} className="animate-spin progress-box-ink shrink-0" />}
 
             <button
               type="button"
@@ -510,10 +599,10 @@ function BookCardComponent({
                 e.stopPropagation();
                 setShowFinishDialog(true);
               }}
-              className="ml-auto flex items-center gap-1 text-xs font-semibold text-emerald-300 light:text-emerald-800 bg-emerald-500/15 light:bg-emerald-100 hover:bg-emerald-500/25 light:hover:bg-emerald-200 border border-emerald-500/35 light:border-emerald-300 px-3 py-1 rounded-lg transition-all cursor-pointer active:scale-95 shrink-0"
+              className={`ml-auto ${finishButtonClass}`}
               title="Ho finito di leggere tutto il libro! Segna come Completato"
             >
-              <CheckCircle2 size={13} className="text-emerald-400 light:text-emerald-600 shrink-0" />
+              <Check size={13} strokeWidth={2.6} className="shrink-0" />
               <span>Finito</span>
             </button>
           </div>
@@ -524,10 +613,11 @@ function BookCardComponent({
 
   return (
     <div
-      className={`group rounded-2xl border card-lift transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.99] sm:active:scale-100 ${highlight
-          ? 'bg-gradient-to-br from-amber-950/25 via-stone-850 to-stone-900 light:from-amber-50/55 light:via-white light:to-stone-50/60 border-amber-500/35 light:border-amber-200/90 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] light:shadow-[0_8px_24px_-10px_rgba(146,64,14,0.14)] hover:border-amber-400/55 light:hover:border-amber-300'
-          : 'bg-stone-850/75 light:bg-white border-stone-800/70 light:border-stone-200/80 hover:border-stone-700 light:hover:border-stone-300 shadow-[0_4px_16px_-6px_rgba(0,0,0,0.42)] light:shadow-[0_4px_16px_-8px_rgba(40,28,15,0.08)] hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.52)] light:hover:shadow-[0_10px_24px_-10px_rgba(40,28,15,0.14)]'
-        } overflow-hidden h-full flex flex-col`}
+      style={book.status === 'reading' ? coverProgressColors?.boxVars : undefined}
+      className={`group rounded-2xl border card-lift transition-[background-color,border-color,box-shadow,transform] duration-200 active:scale-[0.99] sm:active:scale-100 ${highlight || book.status === 'reading'
+        ? 'progress-card-highlight'
+        : 'bg-stone-850/75 light:bg-white border-stone-800/70 light:border-stone-200/80 hover:border-stone-700 light:hover:border-stone-300 shadow-[0_4px_16px_-6px_rgba(0,0,0,0.42)] light:shadow-[0_4px_16px_-8px_rgba(40,28,15,0.08)] hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.52)] light:hover:shadow-[0_10px_24px_-10px_rgba(40,28,15,0.14)]'
+        } ${book.status === 'reading' ? 'overflow-visible' : 'overflow-hidden'} h-full flex flex-col`}
     >
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
         {/* Sezione superiore: Copertina e dettagli del libro */}
@@ -542,68 +632,71 @@ function BookCardComponent({
                   handleAutoFetchCover();
                 }
               }}
-              className="relative w-20 lg:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-stone-900 light:bg-stone-100 flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(0,0,0,0.62)] light:shadow-[0_10px_20px_-6px_rgba(45,28,12,0.26)] ring-1 ring-white/10 light:ring-black/10 book-spine-effect group/cover cursor-pointer"
+              className={`relative w-20 lg:w-24 aspect-[2/3] rounded-lg overflow-hidden bg-stone-900 light:bg-stone-100 flex items-center justify-center ring-1 ring-white/10 light:ring-black/10 book-spine-effect group/cover cursor-pointer ${book.status === 'reading'
+                  ? 'cover-glow'
+                  : 'shadow-[0_10px_22px_-6px_rgba(0,0,0,0.62)] light:shadow-[0_10px_20px_-6px_rgba(45,28,12,0.26)]'
+                }`}
               title={book.cover_url ? 'Clicca per aprire la Scheda Libro e la trama' : 'Clicca per cercare la copertina in automatico'}
             >
-            {book.cover_url && !coverFailed ? (
-              <CoverImage
-                src={book.cover_url}
-                alt={`Copertina di ${book.title}`}
-                priority={highlight || book.status === 'reading'}
-                className="w-full h-full object-cover group-hover/cover:scale-105"
-                onError={() => setCoverErrorUrl(book.cover_url)}
-              />
-            ) : book.cover_url && coverFailed ? (
-              <ImageOff size={24} className="text-stone-600 light:text-stone-400" />
-            ) : (
-              <div className="flex flex-col items-center justify-center p-1.5 text-center">
-                <BookMarked size={28} className="text-stone-600 light:text-stone-400 mb-1" />
-                <span className="text-[11px] sm:text-[11px] text-stone-500 light:text-stone-400 leading-tight">
-                  Nessuna copertina
-                </span>
-                {/* Badge indicatore di ricerca copertina su mobile */}
-                <div className="sm:hidden mt-1.5 flex items-center gap-0.5 text-[11px] font-medium text-amber-400 light:text-amber-700 bg-amber-500/15 light:bg-amber-100 px-1 py-0.5 rounded border border-amber-500/30">
-                  <Sparkles size={9} />
-                  <span>Cerca</span>
+              {book.cover_url && !coverFailed ? (
+                <CoverImage
+                  src={book.cover_url}
+                  alt={`Copertina di ${book.title}`}
+                  priority={highlight || book.status === 'reading'}
+                  className="w-full h-full object-cover group-hover/cover:scale-105"
+                  onError={() => setCoverErrorUrl(book.cover_url)}
+                />
+              ) : book.cover_url && coverFailed ? (
+                <ImageOff size={24} className="text-stone-600 light:text-stone-400" />
+              ) : (
+                <div className="flex flex-col items-center justify-center p-1.5 text-center">
+                  <BookMarked size={28} className="text-stone-600 light:text-stone-400 mb-1" />
+                  <span className="text-[11px] sm:text-[11px] text-stone-500 light:text-stone-400 leading-tight">
+                    Nessuna copertina
+                  </span>
+                  {/* Badge indicatore di ricerca copertina su mobile */}
+                  <div className="sm:hidden mt-1.5 flex items-center gap-0.5 text-[11px] font-medium text-amber-400 light:text-amber-700 bg-amber-500/15 light:bg-amber-100 px-1 py-0.5 rounded border border-amber-500/30">
+                    <Sparkles size={9} />
+                    <span>Cerca</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Badge priorità sulla copertina per i libri da leggere */}
-            {book.status === 'want' && priorityRank !== undefined && (
-              <div className="absolute top-1 left-1 z-10 pointer-events-none">
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[11px] font-black shadow-md ${priorityRank === 1
+              {/* Badge priorità sulla copertina per i libri da leggere */}
+              {book.status === 'want' && priorityRank !== undefined && (
+                <div className="absolute top-1 left-1 z-10 pointer-events-none">
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[11px] font-black shadow-md ${priorityRank === 1
                       ? 'bg-amber-400 text-stone-950 ring-1 ring-amber-200'
                       : 'bg-stone-900/90 text-sky-300 border border-sky-400/50'
-                    }`}
-                >
-                  #{priorityRank}
-                </span>
-              </div>
-            )}
+                      }`}
+                  >
+                    #{priorityRank}
+                  </span>
+                </div>
+              )}
 
-            {!book.cover_url && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleAutoFetchCover();
-                }}
-                disabled={autoFetchingCover}
-                className="absolute inset-0 bg-stone-950/85 light:bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center p-1.5 text-center opacity-0 group-hover/cover:opacity-100 transition-opacity cursor-pointer border border-amber-500/30"
-                title="Cerca copertina in automatico con titolo e autore"
-              >
-                {autoFetchingCover ? (
-                  <Loader2 size={16} className="animate-spin text-amber-400 light:text-amber-600 mb-1" />
-                ) : (
-                  <Sparkles size={16} className="text-amber-400 light:text-amber-600 mb-1" />
-                )}
-                <span className="text-[11px] sm:text-[11px] text-amber-300 light:text-amber-800 font-medium leading-tight">
-                  {autoFetchingCover ? 'Cerco...' : 'Cerca copertina'}
-                </span>
-              </button>
-            )}
+              {!book.cover_url && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAutoFetchCover();
+                  }}
+                  disabled={autoFetchingCover}
+                  className="absolute inset-0 bg-stone-950/85 light:bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center p-1.5 text-center opacity-0 group-hover/cover:opacity-100 transition-opacity cursor-pointer border border-amber-500/30"
+                  title="Cerca copertina in automatico con titolo e autore"
+                >
+                  {autoFetchingCover ? (
+                    <Loader2 size={16} className="animate-spin text-amber-400 light:text-amber-600 mb-1" />
+                  ) : (
+                    <Sparkles size={16} className="text-amber-400 light:text-amber-600 mb-1" />
+                  )}
+                  <span className="text-[11px] sm:text-[11px] text-amber-300 light:text-amber-800 font-medium leading-tight">
+                    {autoFetchingCover ? 'Cerco...' : 'Cerca copertina'}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -611,18 +704,18 @@ function BookCardComponent({
           <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch">
             <div>
               {(highlight || book.status === 'reading') && (
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-[11px] font-bold text-amber-300 light:text-amber-700 tracking-wider uppercase mb-0.5 sm:mb-1 flex-wrap">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-[11px] font-bold progress-box-ink tracking-wider uppercase mb-0.5 sm:mb-1 flex-wrap">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 light:bg-amber-500 inline-block shrink-0" />
+                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full progress-box-dot inline-block shrink-0" />
                     <span>In lettura</span>
                   </div>
                   {readingDurationShort && (
                     <span
-                      className="normal-case font-medium text-amber-300/85 light:text-amber-800/85 tracking-normal inline-flex items-center gap-1"
+                      className="normal-case font-medium progress-box-ink opacity-85 tracking-normal inline-flex items-center gap-1"
                       title={readingStartDateFormatted ? `Iniziato il ${readingStartDateFormatted}` : undefined}
                     >
                       <span className="opacity-50">·</span>
-                      <Clock size={11} className="shrink-0 text-amber-400 light:text-amber-600" />
+                      <Clock size={11} className="shrink-0 progress-box-ink" />
                       <span>{readingDurationShort}</span>
                     </span>
                   )}
@@ -641,7 +734,7 @@ function BookCardComponent({
                   </h3>
                   <div className="flex items-center gap-1.5 text-stone-400 light:text-stone-600 text-xs sm:text-sm mt-0.5 flex-wrap">
                     <span className="truncate">{book.author}</span>
-                    {book.pages && book.pages > 0 && (
+                    {book.status !== 'reading' && book.pages && book.pages > 0 && (
                       <span
                         className="inline-flex items-baseline gap-1 text-xs text-stone-400 light:text-stone-500 shrink-0 tabular-nums"
                         title={`${book.pages} pagine`}
@@ -653,30 +746,77 @@ function BookCardComponent({
                   </div>
                 </div>
 
-                {/* Pulsanti azioni rapidi (sempre visibili su mobile e tablet touch) */}
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 -mr-1">
-                  <button
-                    type="button"
-                    onClick={() => onEdit(book)}
-                    className="opacity-80 lg:opacity-60 lg:group-hover:opacity-100 hover:opacity-100 focus-visible:opacity-100 transition-opacity text-stone-400 light:text-stone-500 hover:text-amber-400 light:hover:text-amber-600 p-2 rounded-md hover:bg-stone-700/40 light:hover:bg-stone-100 active:scale-90 cursor-pointer"
-                    title="Modifica libro"
-                    aria-label="Modifica libro"
-                  >
-                    <Pencil size={15} className="sm:w-4 sm:h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(book.id)}
-                    className="opacity-80 lg:opacity-60 lg:group-hover:opacity-100 hover:opacity-100 focus-visible:opacity-100 transition-opacity text-stone-400 light:text-stone-500 hover:text-red-400 light:hover:text-red-600 p-2 rounded-md hover:bg-stone-700/40 light:hover:bg-stone-100 active:scale-90 cursor-pointer"
-                    title="Elimina libro"
-                    aria-label="Elimina libro"
-                  >
-                    <Trash2 size={15} className="sm:w-4 sm:h-4" />
-                  </button>
-                </div>
+                {/* In lettura: Modifica ed Elimina raccolti nel menu "⋯"; altrove restano sempre visibili */}
+                {book.status === 'reading' ? (
+                  <div ref={menuRef} className="relative shrink-0 -mr-1.5 -mt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpen((v) => !v)}
+                      aria-label="Altre azioni"
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      className="w-8 h-8 inline-flex items-center justify-center rounded-full text-stone-400 light:text-stone-500 hover:text-stone-100 light:hover:text-stone-900 hover:bg-stone-700/40 light:hover:bg-stone-100 transition-colors cursor-pointer"
+                      title="Altre azioni"
+                    >
+                      <MoreHorizontal size={18} />
+                    </button>
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-full mt-1 z-20 min-w-[156px] p-1 rounded-xl border border-stone-700/80 light:border-stone-200 bg-stone-900 light:bg-white shadow-[0_14px_30px_-10px_rgba(0,0,0,0.65)] light:shadow-[0_14px_30px_-12px_rgba(40,28,15,0.22)]"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onEdit(book);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-stone-200 light:text-stone-800 hover:bg-stone-800 light:hover:bg-stone-100 transition-colors cursor-pointer"
+                        >
+                          <Pencil size={14} className="shrink-0 text-stone-400 light:text-stone-500" />
+                          <span>Modifica libro</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            onDelete(book.id);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-red-400 light:text-red-600 hover:bg-red-500/10 light:hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={14} className="shrink-0" />
+                          <span>Elimina</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 -mr-1">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(book)}
+                      className="opacity-80 lg:opacity-60 lg:group-hover:opacity-100 hover:opacity-100 focus-visible:opacity-100 transition-opacity text-stone-400 light:text-stone-500 hover:text-amber-400 light:hover:text-amber-600 p-2 rounded-md hover:bg-stone-700/40 light:hover:bg-stone-100 active:scale-90 cursor-pointer"
+                      title="Modifica libro"
+                      aria-label="Modifica libro"
+                    >
+                      <Pencil size={15} className="sm:w-4 sm:h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(book.id)}
+                      className="opacity-80 lg:opacity-60 lg:group-hover:opacity-100 hover:opacity-100 focus-visible:opacity-100 transition-opacity text-stone-400 light:text-stone-500 hover:text-red-400 light:hover:text-red-600 p-2 rounded-md hover:bg-stone-700/40 light:hover:bg-stone-100 active:scale-90 cursor-pointer"
+                      title="Elimina libro"
+                      aria-label="Elimina libro"
+                    >
+                      <Trash2 size={15} className="sm:w-4 sm:h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {book.tags && book.tags.length > 0 && (
+              {book.status !== 'reading' && book.tags && book.tags.length > 0 && (
                 <div
                   onClick={() => onInspect?.(book)}
                   className="flex items-center gap-1 mt-1.5 min-w-0 overflow-hidden cursor-pointer"
@@ -713,9 +853,9 @@ function BookCardComponent({
           </div>
         </div>
 
-        {/* Se è in lettura: widget progresso a tutta larghezza in fondo alla card */}
+        {/* Se è in lettura: avanzamento integrato nella card, a tutta larghezza */}
         {book.status === 'reading' && (
-          <div className="mt-3">
+          <div className="mt-4">
             {renderProgressWidget()}
           </div>
         )}

@@ -847,6 +847,10 @@ header {
   --accent-progress-glow: rgba(245, 158, 11, 0.38);
   --accent-progress-track: #292524;
   --accent-progress-track-light: #ede4d3;
+  --accent-progress-box-bg: rgba(18, 14, 10, 0.65);
+  --accent-progress-box-bg-light: rgba(254, 249, 238, 0.92);
+  --accent-card-tint: rgba(120, 53, 15, 0.22);
+  --accent-card-tint-light: rgba(254, 243, 199, 0.5);
 }
 
 [data-accent='rose'] {
@@ -868,6 +872,10 @@ header {
   --accent-progress-glow: rgba(225, 101, 130, 0.38);
   --accent-progress-track: #2a2124;
   --accent-progress-track-light: #f3e1e6;
+  --accent-progress-box-bg: rgba(24, 14, 18, 0.68);
+  --accent-progress-box-bg-light: rgba(254, 242, 245, 0.92);
+  --accent-card-tint: rgba(136, 19, 55, 0.2);
+  --accent-card-tint-light: rgba(252, 231, 243, 0.5);
 }
 
 [data-accent='sage'] {
@@ -889,6 +897,10 @@ header {
   --accent-progress-glow: rgba(74, 165, 107, 0.38);
   --accent-progress-track: #1f2822;
   --accent-progress-track-light: #dfece4;
+  --accent-progress-box-bg: rgba(13, 21, 16, 0.68);
+  --accent-progress-box-bg-light: rgba(241, 250, 244, 0.92);
+  --accent-card-tint: rgba(20, 83, 45, 0.2);
+  --accent-card-tint-light: rgba(220, 252, 231, 0.48);
 }
 
 [data-accent='burgundy'] {
@@ -910,6 +922,10 @@ header {
   --accent-progress-glow: rgba(190, 70, 103, 0.4);
   --accent-progress-track: #2a1f23;
   --accent-progress-track-light: #f1dfe5;
+  --accent-progress-box-bg: rgba(25, 12, 17, 0.7);
+  --accent-progress-box-bg-light: rgba(253, 242, 246, 0.92);
+  --accent-card-tint: rgba(126, 34, 61, 0.22);
+  --accent-card-tint-light: rgba(251, 232, 238, 0.5);
 }
 
 [data-accent='navy'] {
@@ -931,15 +947,30 @@ header {
   --accent-progress-glow: rgba(79, 120, 196, 0.4);
   --accent-progress-track: #1e2430;
   --accent-progress-track-light: #e1e9f7;
+  --accent-progress-box-bg: rgba(13, 18, 28, 0.7);
+  --accent-progress-box-bg-light: rgba(241, 246, 254, 0.92);
+  --accent-card-tint: rgba(30, 58, 138, 0.2);
+  --accent-card-tint-light: rgba(224, 236, 255, 0.5);
 }
 
-/* Colore indipendente SOLO per la barra di avanzamento lettura (override opzionale su data-accent) */
+/* Colore indipendente per il box avanzamento lettura (override opzionale su data-accent) */
 [data-progress-color='emerald'] {
   --progress-bar-from: #059669;
   --progress-bar-to: #34d399;
   --progress-bar-glow: rgba(16, 185, 129, 0.38);
   --progress-bar-track: #1f2824;
   --progress-bar-track-light: #dff0e8;
+  --progress-box-bg: rgba(11, 22, 18, 0.7);
+  --progress-box-bg-light: rgba(238, 251, 245, 0.94);
+  --progress-box-border: rgba(52, 211, 153, 0.34);
+  --progress-box-ink: #6ee7b7;
+  --progress-box-ink-light: #047857;
+  --progress-box-chip-bg: rgba(16, 185, 129, 0.16);
+  --progress-box-chip-border: rgba(52, 211, 153, 0.36);
+  --progress-box-focus: #10b981;
+  --progress-box-confirm-ink: #07190f;
+  --progress-card-tint: rgba(6, 95, 70, 0.22);
+  --progress-card-tint-light: rgba(209, 250, 229, 0.5);
 }
 
 [data-progress-color='amber'] {
@@ -948,6 +979,17 @@ header {
   --progress-bar-glow: rgba(245, 158, 11, 0.38);
   --progress-bar-track: #292524;
   --progress-bar-track-light: #ede4d3;
+  --progress-box-bg: rgba(18, 14, 10, 0.65);
+  --progress-box-bg-light: rgba(254, 249, 238, 0.92);
+  --progress-box-border: rgba(245, 158, 11, 0.35);
+  --progress-box-ink: #fbbf24;
+  --progress-box-ink-light: #b45309;
+  --progress-box-chip-bg: rgba(245, 158, 11, 0.15);
+  --progress-box-chip-border: rgba(245, 158, 11, 0.35);
+  --progress-box-focus: #f59e0b;
+  --progress-box-confirm-ink: #0c0a09;
+  --progress-card-tint: rgba(120, 53, 15, 0.22);
+  --progress-card-tint-light: rgba(254, 243, 199, 0.5);
 }
 
 [data-progress-color='rose'] {
@@ -956,6 +998,17 @@ header {
   --progress-bar-glow: rgba(225, 101, 130, 0.38);
   --progress-bar-track: #2a2124;
   --progress-bar-track-light: #f3e1e6;
+  --progress-box-bg: rgba(24, 14, 18, 0.68);
+  --progress-box-bg-light: rgba(254, 242, 245, 0.92);
+  --progress-box-border: rgba(225, 101, 130, 0.38);
+  --progress-box-ink: #f9a8b8;
+  --progress-box-ink-light: #be185d;
+  --progress-box-chip-bg: rgba(225, 101, 130, 0.16);
+  --progress-box-chip-border: rgba(225, 101, 130, 0.38);
+  --progress-box-focus: #e16582;
+  --progress-box-confirm-ink: #ffffff;
+  --progress-card-tint: rgba(136, 19, 55, 0.2);
+  --progress-card-tint-light: rgba(252, 231, 243, 0.5);
 }
 
 [data-progress-color='burgundy'] {
@@ -964,6 +1017,17 @@ header {
   --progress-bar-glow: rgba(190, 70, 103, 0.4);
   --progress-bar-track: #2a1f23;
   --progress-bar-track-light: #f1dfe5;
+  --progress-box-bg: rgba(25, 12, 17, 0.7);
+  --progress-box-bg-light: rgba(253, 242, 246, 0.92);
+  --progress-box-border: rgba(190, 70, 103, 0.4);
+  --progress-box-ink: #e88ca4;
+  --progress-box-ink-light: #881337;
+  --progress-box-chip-bg: rgba(159, 50, 80, 0.2);
+  --progress-box-chip-border: rgba(190, 70, 103, 0.4);
+  --progress-box-focus: #be4667;
+  --progress-box-confirm-ink: #ffffff;
+  --progress-card-tint: rgba(126, 34, 61, 0.22);
+  --progress-card-tint-light: rgba(251, 232, 238, 0.5);
 }
 
 [data-progress-color='navy'] {
@@ -972,6 +1036,17 @@ header {
   --progress-bar-glow: rgba(79, 120, 196, 0.4);
   --progress-bar-track: #1e2430;
   --progress-bar-track-light: #e1e9f7;
+  --progress-box-bg: rgba(13, 18, 28, 0.7);
+  --progress-box-bg-light: rgba(241, 246, 254, 0.92);
+  --progress-box-border: rgba(79, 120, 196, 0.38);
+  --progress-box-ink: #93b7f4;
+  --progress-box-ink-light: #1e40af;
+  --progress-box-chip-bg: rgba(79, 120, 196, 0.16);
+  --progress-box-chip-border: rgba(79, 120, 196, 0.38);
+  --progress-box-focus: #4f78c4;
+  --progress-box-confirm-ink: #ffffff;
+  --progress-card-tint: rgba(30, 58, 138, 0.2);
+  --progress-card-tint-light: rgba(224, 236, 255, 0.5);
 }
 
 [data-progress-color='champagne'] {
@@ -980,6 +1055,17 @@ header {
   --progress-bar-glow: rgba(231, 220, 200, 0.32);
   --progress-bar-track: #292524;
   --progress-bar-track-light: #e7e2d9;
+  --progress-box-bg: rgba(20, 18, 16, 0.68);
+  --progress-box-bg-light: rgba(248, 246, 242, 0.95);
+  --progress-box-border: rgba(214, 199, 178, 0.34);
+  --progress-box-ink: #e7dcc8;
+  --progress-box-ink-light: #44403c;
+  --progress-box-chip-bg: rgba(214, 199, 178, 0.14);
+  --progress-box-chip-border: rgba(214, 199, 178, 0.34);
+  --progress-box-focus: #a89984;
+  --progress-box-confirm-ink: #0c0a09;
+  --progress-card-tint: rgba(168, 153, 132, 0.14);
+  --progress-card-tint-light: rgba(240, 235, 227, 0.65);
 }
 
 .light[data-progress-color='champagne'],
@@ -987,6 +1073,11 @@ header {
   --progress-bar-from: #57534e;
   --progress-bar-to: #292524;
   --progress-bar-glow: rgba(41, 37, 36, 0.25);
+  --progress-box-border: rgba(87, 83, 78, 0.3);
+  --progress-box-chip-bg: rgba(87, 83, 78, 0.1);
+  --progress-box-chip-border: rgba(87, 83, 78, 0.3);
+  --progress-box-focus: #44403c;
+  --progress-box-confirm-ink: #ffffff;
 }
 
 [data-progress-color='terracotta'] {
@@ -995,6 +1086,17 @@ header {
   --progress-bar-glow: rgba(207, 116, 87, 0.4);
   --progress-bar-track: #2a221f;
   --progress-bar-track-light: #f1e4de;
+  --progress-box-bg: rgba(24, 15, 13, 0.7);
+  --progress-box-bg-light: rgba(253, 245, 241, 0.94);
+  --progress-box-border: rgba(207, 116, 87, 0.38);
+  --progress-box-ink: #edb19a;
+  --progress-box-ink-light: #9a3f28;
+  --progress-box-chip-bg: rgba(207, 116, 87, 0.17);
+  --progress-box-chip-border: rgba(207, 116, 87, 0.38);
+  --progress-box-focus: #cf7457;
+  --progress-box-confirm-ink: #ffffff;
+  --progress-card-tint: rgba(154, 63, 40, 0.22);
+  --progress-card-tint-light: rgba(248, 229, 220, 0.55);
 }
 
 .accent-badge {
@@ -1023,7 +1125,159 @@ header {
   box-shadow: 0 0 0 2px var(--accent-soft-bg), 0 8px 18px -10px var(--accent-btn-shadow);
 }
 
-/* Barra di avanzamento lettura (segue la palette o il colore scelto solo per la barra) */
+/* Box e barra di avanzamento lettura (seguono la palette, un colore dedicato o la copertina) */
+.progress-card-highlight {
+  background-image: linear-gradient(
+    135deg,
+    var(--progress-card-tint, var(--accent-card-tint)) 0%,
+    #24211f 52%,
+    #1c1917 100%
+  );
+  border-color: var(--progress-box-border, var(--accent-soft-border));
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+.progress-card-highlight:hover {
+  border-color: var(--progress-box-focus, var(--accent-btn-bg));
+}
+
+.light .progress-card-highlight,
+[data-theme='light'] .progress-card-highlight {
+  background-image: linear-gradient(
+    135deg,
+    var(--progress-card-tint-light, var(--accent-card-tint-light)) 0%,
+    #ffffff 55%,
+    #fafaf9 100%
+  );
+  border-color: var(--progress-box-border, var(--accent-soft-border));
+  box-shadow: 0 8px 24px -10px rgba(40, 28, 15, 0.12);
+}
+
+.progress-box-dot {
+  background-color: var(--progress-box-focus, var(--accent-btn-bg));
+}
+
+/* Copertina della scheda In lettura: ombra morbida tinta col colore della barra/copertina */
+.cover-glow {
+  box-shadow:
+    0 14px 26px -10px color-mix(in srgb, var(--progress-bar-from, var(--accent-progress-from)) 62%, transparent),
+    0 6px 12px -6px rgba(0, 0, 0, 0.5);
+}
+
+.light .cover-glow,
+[data-theme='light'] .cover-glow {
+  box-shadow:
+    0 14px 26px -10px color-mix(in srgb, var(--progress-bar-from, var(--accent-progress-from)) 48%, transparent),
+    0 6px 12px -6px rgba(40, 28, 15, 0.18);
+}
+
+/* Pulsanti +10 / +25 / +50 uniti in un'unica pillola segmentata */
+.progress-seg {
+  background-color: var(--progress-box-chip-bg, var(--accent-soft-bg));
+  border: 1px solid var(--progress-box-chip-border, var(--accent-soft-border));
+}
+
+.progress-seg-btn {
+  color: var(--progress-box-ink, var(--accent-ink));
+}
+
+.progress-seg-btn + .progress-seg-btn {
+  border-left: 1px solid var(--progress-box-chip-border, var(--accent-soft-border));
+}
+
+.progress-seg-btn:hover:not(:disabled) {
+  background-color: var(--progress-box-chip-bg, var(--accent-soft-bg));
+}
+
+.progress-seg-btn:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.light .progress-seg,
+[data-theme='light'] .progress-seg {
+  background-color: #ffffff;
+}
+
+.light .progress-seg-btn,
+[data-theme='light'] .progress-seg-btn {
+  color: var(--progress-box-ink-light, var(--accent-ink-light));
+}
+
+.progress-box {
+  background-color: var(--progress-box-bg, var(--accent-progress-box-bg, rgba(12, 10, 9, 0.6)));
+  border: 1px solid var(--progress-box-border, var(--accent-soft-border));
+}
+
+.light .progress-box,
+[data-theme='light'] .progress-box {
+  background-color: var(--progress-box-bg-light, var(--accent-progress-box-bg-light));
+  border-color: var(--progress-box-border, var(--accent-soft-border));
+}
+
+.progress-box-ink {
+  color: var(--progress-box-ink, var(--accent-ink));
+}
+
+.light .progress-box-ink,
+[data-theme='light'] .progress-box-ink {
+  color: var(--progress-box-ink-light, var(--accent-ink-light));
+}
+
+.progress-box-badge {
+  background-color: var(--progress-box-chip-bg, var(--accent-soft-bg));
+  border: 1px solid var(--progress-box-chip-border, var(--accent-soft-border));
+  color: var(--progress-box-ink, var(--accent-ink));
+}
+
+.light .progress-box-badge,
+[data-theme='light'] .progress-box-badge {
+  color: var(--progress-box-ink-light, var(--accent-ink-light));
+}
+
+.progress-box-chip {
+  background-color: var(--progress-box-chip-bg, var(--accent-soft-bg));
+  border: 1px solid var(--progress-box-chip-border, var(--accent-soft-border));
+  color: var(--progress-box-ink, var(--accent-ink));
+}
+
+.progress-box-chip:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.light .progress-box-chip,
+[data-theme='light'] .progress-box-chip {
+  background-color: #ffffff;
+  border-color: var(--progress-box-chip-border, var(--accent-soft-border));
+  color: var(--progress-box-ink-light, var(--accent-ink-light));
+}
+
+.light .progress-box-chip:hover:not(:disabled),
+[data-theme='light'] .progress-box-chip:hover:not(:disabled) {
+  background-color: var(--progress-box-chip-bg, var(--accent-soft-bg));
+  filter: none;
+}
+
+.progress-box-divider {
+  border-color: var(--progress-box-border, var(--accent-soft-border));
+}
+
+.progress-box-input {
+  border-color: var(--progress-box-focus, var(--accent-btn-bg));
+}
+
+.progress-box-input:focus {
+  box-shadow: 0 0 0 2px var(--progress-box-chip-border, var(--accent-soft-border));
+}
+
+.progress-box-confirm {
+  background-color: var(--progress-box-focus, var(--accent-btn-bg));
+  color: var(--progress-box-confirm-ink, var(--accent-btn-text));
+}
+
+.progress-box-confirm:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
 .accent-progress-track {
   background-color: var(--progress-bar-track, var(--accent-progress-track));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
