@@ -1125,6 +1125,52 @@ header {
   box-shadow: 0 0 0 2px var(--accent-soft-bg), 0 8px 18px -10px var(--accent-btn-shadow);
 }
 
+/* Superficie piena nel colore della palette (badge, avatar, piccoli indicatori) */
+.accent-solid {
+  background-color: var(--accent-btn-bg);
+  color: var(--accent-btn-text);
+}
+
+.accent-hover-ink:hover {
+  color: var(--accent-ink);
+}
+
+.light .accent-hover-ink:hover,
+[data-theme='light'] .accent-hover-ink:hover {
+  color: var(--accent-ink-light);
+}
+
+/* Campo di testo con bordo e anello di messa a fuoco nel colore della palette */
+.accent-focus:focus,
+.accent-focus:focus-visible {
+  outline: none;
+  border-color: var(--accent-soft-border);
+  box-shadow: 0 0 0 1px var(--accent-soft-border);
+}
+
+/* Avviso tonale nel colore della palette (es. errore di sincronizzazione) */
+.accent-notice {
+  background-color: var(--accent-soft-bg);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-ink);
+}
+
+.light .accent-notice,
+[data-theme='light'] .accent-notice {
+  color: var(--accent-ink-light);
+}
+
+/* Riquadro morbido con sfumatura nella palette (es. sezione In lettura vuota) */
+.accent-soft-panel {
+  border: 1px solid var(--accent-soft-border);
+  background-image: linear-gradient(180deg, var(--accent-soft-bg) 0%, rgba(31, 27, 24, 0.4) 100%);
+}
+
+.light .accent-soft-panel,
+[data-theme='light'] .accent-soft-panel {
+  background-image: linear-gradient(180deg, var(--accent-soft-bg) 0%, #ffffff 100%);
+}
+
 /* Box e barra di avanzamento lettura (seguono la palette, un colore dedicato o la copertina) */
 .progress-card-highlight {
   background-image: linear-gradient(

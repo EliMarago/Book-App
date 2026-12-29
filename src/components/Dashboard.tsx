@@ -788,7 +788,7 @@ export function Dashboard() {
 
   // Sezione "In lettura" vuota: proposta delle prossime 3 letture per priorità
   const emptyReadingCard = (
-    <div className="rounded-2xl border border-amber-500/20 light:border-amber-200 bg-gradient-to-b from-amber-500/[0.07] to-stone-850/40 light:from-amber-50/80 light:to-white px-4 sm:px-6 pb-5 shadow-xs">
+    <div className="rounded-2xl accent-soft-panel px-4 sm:px-6 pb-5 shadow-xs">
       <EmptyReadingShelf
         nextBooks={nextWantBooks}
         searchQuery={search}
@@ -852,7 +852,7 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => setShowProfileModal(true)}
-              className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg bg-gradient-to-br from-amber-400/20 via-amber-500/15 to-orange-500/20 light:from-amber-100 light:to-amber-200/80 hover:from-amber-400/30 hover:to-orange-500/30 light:hover:from-amber-200 light:hover:to-amber-300/80 border border-amber-500/35 light:border-amber-400/70 flex items-center justify-center text-amber-300 light:text-amber-800 font-serif font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+              className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg accent-badge border hover:brightness-110 flex items-center justify-center font-serif font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
               title="Profilo e Impostazioni"
               aria-label="Apri Profilo e Impostazioni"
             >
@@ -869,13 +869,13 @@ export function Dashboard() {
 
       <main className="max-w-6xl mx-auto px-4 py-6 pb-36 sm:pb-14">
         {syncError && (
-          <div className="mb-4 p-3 sm:px-4 rounded-2xl bg-amber-500/10 light:bg-amber-50 border border-amber-500/35 light:border-amber-300 flex items-center justify-between gap-3 text-xs text-amber-200 light:text-amber-900">
+          <div className="mb-4 p-3 sm:px-4 rounded-2xl accent-notice flex items-center justify-between gap-3 text-xs">
             <span className="leading-snug">{syncError}</span>
             <button
               type="button"
               onClick={() => loadBooks(rawBooks.length === 0, { force: true })}
               disabled={isSyncing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 text-stone-950 font-semibold shrink-0 cursor-pointer active:scale-95 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl btn-amber font-semibold shrink-0 cursor-pointer active:scale-95 disabled:opacity-60"
             >
               <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
               <span>Riprova</span>
@@ -958,7 +958,7 @@ export function Dashboard() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cerca per titolo, autore o trope..."
-              className="w-full pl-10 pr-16 py-2.5 sm:py-3 bg-stone-850/70 light:bg-white border border-stone-700 light:border-stone-300 rounded-xl text-stone-100 light:text-stone-900 text-base sm:text-sm placeholder-stone-400 light:placeholder-stone-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/50 transition-colors shadow-xs"
+              className="w-full pl-10 pr-16 py-2.5 sm:py-3 bg-stone-850/70 light:bg-white border border-stone-700 light:border-stone-300 rounded-xl text-stone-100 light:text-stone-900 text-base sm:text-sm placeholder-stone-400 light:placeholder-stone-500 accent-focus transition-colors shadow-xs"
             />
             {search && (
               <button

@@ -111,7 +111,11 @@ export function FinishBookDialog({ book, onConfirm, onCancel }: FinishBookDialog
             type="button"
             onClick={() => confirm(rating)}
             disabled={saving || rating === 0}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-stone-800 light:disabled:bg-stone-200 disabled:text-stone-500 text-stone-950 font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
+            className={`w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98] ${
+              rating > 0
+                ? 'bg-emerald-500 hover:bg-emerald-400 text-stone-950'
+                : 'bg-stone-800 light:bg-stone-200 text-stone-400 light:text-stone-600'
+            }`}
           >
             {saving ? <Loader2 size={17} className="animate-spin" /> : <Trophy size={17} />}
             {rating > 0 ? `Salva voto (${rating} ★) e sposta in Letti` : 'Salva voto e sposta in Letti'}

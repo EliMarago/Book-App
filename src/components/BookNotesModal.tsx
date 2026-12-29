@@ -571,7 +571,7 @@ export function BookNotesModal({
                   type="button"
                   onClick={handleAddNote}
                   disabled={savingNote || !newText.trim()}
-                  className="flex items-center gap-1.5 px-4 py-2.5 sm:py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-stone-950 font-semibold rounded-xl transition-all shadow-md shadow-amber-500/10 disabled:opacity-40 cursor-pointer active:scale-95 whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-4 py-2.5 sm:py-2 btn-amber font-semibold rounded-xl transition-all disabled:opacity-40 cursor-pointer active:scale-95 whitespace-nowrap"
                 >
                   {savingNote ? (
                     <>
@@ -883,7 +883,7 @@ export function BookNotesModal({
                 setMobileTab('write');
                 setTimeout(() => textareaRef.current?.focus(), 60);
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-gradient-to-r from-amber-500 to-amber-400 text-stone-950 font-semibold text-sm rounded-xl shadow-md shadow-amber-500/15 active:scale-[0.98] transition-transform cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 btn-amber font-semibold text-sm rounded-xl active:scale-[0.98] transition-transform cursor-pointer"
             >
               <Plus size={17} strokeWidth={2.5} />
               <span>Nuova nota</span>

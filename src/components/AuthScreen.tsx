@@ -577,11 +577,11 @@ export function AuthScreen({ initialMode = 'signin' }: AuthScreenProps) {
                   type="button"
                   onClick={handleVerifyOtp}
                   disabled={loading || !otpCode.trim()}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-450 hover:from-amber-450 hover:to-amber-400 active:scale-98 disabled:opacity-50 text-stone-950 font-bold rounded-xl transition-all cursor-pointer shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 btn-amber active:scale-98 disabled:opacity-50 font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   {loading ? (
                     <>
-                      <Loader2 size={18} className="animate-spin text-stone-950" />
+                      <Loader2 size={18} className="animate-spin" />
                       <span>Verifica in corso...</span>
                     </>
                   ) : (
@@ -615,11 +615,11 @@ export function AuthScreen({ initialMode = 'signin' }: AuthScreenProps) {
               <button
                 type="submit"
                 disabled={loading || (mode === 'signin' && lockoutSeconds > 0)}
-                className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-450 hover:from-amber-450 hover:to-amber-400 active:scale-98 disabled:opacity-50 text-stone-950 font-bold rounded-xl transition-all cursor-pointer shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 mt-2"
+                className="w-full py-3 px-4 btn-amber active:scale-98 disabled:opacity-50 font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
                 {loading ? (
                   <>
-                    <Loader2 size={18} className="animate-spin text-stone-950" />
+                    <Loader2 size={18} className="animate-spin" />
                     <span>Elaborazione in corso...</span>
                   </>
                 ) : mode === 'signin' && lockoutSeconds > 0 ? (

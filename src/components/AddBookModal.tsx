@@ -885,9 +885,9 @@ export function AddBookModal({
             <button
               type="submit"
               disabled={loading || !title.trim() || !author.trim()}
-              className="flex-1 py-3.5 sm:py-3 bg-gradient-to-r from-amber-500 to-amber-450 hover:from-amber-450 hover:to-amber-400 text-stone-950 font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-lg shadow-amber-500/20 active:scale-98 text-sm"
+              className="flex-1 py-3.5 sm:py-3 btn-amber font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-98 text-sm"
             >
-              {loading && <Loader2 size={16} className="animate-spin text-stone-950" />}
+              {loading && <Loader2 size={16} className="animate-spin" />}
               {isEditing ? 'Salva modifiche' : 'Aggiungi libro'}
             </button>
           </div>
